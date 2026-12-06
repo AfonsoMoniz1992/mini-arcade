@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>💣 Campo Minado — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.board{display:grid;grid-template-columns:repeat(10,34px);gap:3px;justify-content:center}
+.cell{width:34px;height:34px;border-radius:7px;background:var(--panel2);border:1px solid rgba(255,255,255,.12);
+  font:800 15px var(--font);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none}
+.cell.open{background:rgba(0,240,255,.08);border-color:rgba(0,240,255,.3);cursor:default}
+.cell.mine{background:rgba(255,45,149,.25)}
+.cell.flag{background:rgba(255,230,0,.15)}
+.cell.n1{color:#00f0ff}.cell.n2{color:#39ff88}.cell.n3{color:#ff2d95}.cell.n4{color:#ffe600}
+.cell.n5{color:#ff9f1c}.cell.n6{color:#a06bff}.cell.n7{color:#fff}.cell.n8{color:#8b93b8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="game-head">
+    <a class="btn ghost" href="../../index.html">⬅️ arcade</a>
+    <h2>💣 CAMPO MINADO</h2>
+    <div class="hudline"><span>💣 <b id="minesLeft">10</b></span><span>⏱️ <b id="time">0</b>s</span><span>🏆 <b id="best">–</b></span></div>
+  </div>
+  <div class="stage">
+    <div class="board" id="board"></div>
+    <div class="msg" id="msg">Clique numa célula para começar. Clique direito = 🚩 bandeira. O primeiro clique é sempre seguro!</div>
+    <p><button class="btn" id="startBtn">🔄 novo jogo</button></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var MA=window.MA, $=MA.$;
+var N=10, MINES=10, cells=[], revealed=0, flags=0, started=false, over=false, timer=null, secs=0;
+var best=MA.gsave('minas').best;
+$('best').textContent = best? best+'s' : '–';
+function build(){
+  cells=[]; var b=$('board'); b.innerHTML='';
+  for(var i=0;i<N*N;i++){
+    var c={mine:false,open:false,flag:false,n:0,el:document.createElement('button')};
+    c.el.className='cell'; c.el.dataset.i=i;
+    c.el.addEventListener('click',function(){ open(+this.dataset.i); });
+    c.el.addEventListener('contextmenu',function(e){ e.preventDefault(); toggleFlag(+this.dataset.i); });
+    cells.push(c); b.appendChild(c.el);
+  }
+}
+function placeMines(safe){
+  var spots=[]; for(var i=0;i<N*N;i++) if(i!==safe && Math.abs(i%N-safe%N)<=1 && Math.abs(Math.floor(i/N)-Math.floor(safe/N))<=1) {} 
+  // safe = first clicked + neighbours
+  var banned={}; banned[safe]=1;
+  var sx=safe%N, sy=Math.floor(safe/N);
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ var nx=sx+dx, ny=sy+dy; if(nx>=0&&nx<N&&ny>=0&&ny<N) banned[ny*N+nx]=1; }
+  var avail=[]; for(var i=0;i<N*N;i++) if(!banned[i]) avail.push(i);
+  MA.shuffle(avail);
+  for(var k=0;k<MINES;k++) cells[avail[k]].mine=true;
+  for(var i=0;i<N*N;i++){ var x=i%N,y=Math.floor(i/N),n=0;
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ var nx=x+dx,ny=y+dy; if(nx>=0&&nx<N&&ny>=0&&ny<N&&cells[ny*N+nx].mine)n++; }
+    cells[i].n=n;
+  }
+}
+function startTimer(){ if(timer) return; timer=setInterval(function(){ secs++; $('time').textContent=secs; },1000); }
+function open(i){
+  if(over) return; var c=cells[i]; if(c.open||c.flag) return;
+  if(!started){ started=true; placeMines(i); startTimer(); }
+  c.open=true; c.el.classList.add('open'); revealed++;
+  if(c.mine){
+    over=true; clearInterval(timer); MA.SFX.lose();
+    cells.forEach(function(x){ if(x.mine){ x.el.classList.add('mine'); x.el.textContent='💣'; } });
+    $('msg').className='msg lose'; $('msg').textContent='💥 BOOM! Clicaste numa mina. 🔄 novo jogo';
+    return;
+  }
+  MA.SFX.click();
+  if(c.n>0){ c.el.textContent=c.n; c.el.classList.add('n'+c.n); }
+  else { // flood fill
+    var stack=[i];
+    while(stack.length){ var j=stack.pop(), jx=j%N, jy=Math.floor(j/N);
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ var nx=jx+dx, ny=jy+dy;
+        if(nx>=0&&nx<N&&ny>=0&&ny<N){ var nc=cells[ny*N+nx];
+          if(!nc.open&&!nc.flag){ nc.open=true; revealed++; nc.el.classList.add('open');
+            if(nc.n>0){ nc.el.textContent=nc.n; nc.el.classList.add('n'+nc.n); } else stack.push(ny*N+nx); } } } }
+  }
+  checkWin();
+}
+function toggleFlag(i){
+  if(over) return; var c=cells[i]; if(c.open) return;
+  c.flag=!c.flag; flags+=c.flag?1:-1;
+  c.el.textContent=c.flag?'🚩':''; c.el.classList.toggle('flag',c.flag);
+  $('minesLeft').textContent=MINES-flags; MA.SFX.click();
+}
+function checkWin(){
+  if(revealed===N*N-MINES){
+    over=true; clearInterval(timer); MA.SFX.win(); MA.confetti(100);
+    $('msg').className='msg win'; $('msg').textContent='🎉 LIMPO em '+secs+'s! 🔄 novo jogo';
+    if(!best||secs<best){ MA.record('minas', secs, secs<=30?3:(secs<=60?2:1)); $('best').textContent=secs+'s'; }
+  }
+}
+$('startBtn').addEventListener('click',function(){
+  clearInterval(timer); timer=null; started=false; over=false; revealed=0; flags=0; secs=0;
+  $('time').textContent=0; $('minesLeft').textContent=MINES;
+  $('msg').className='msg'; $('msg').textContent='Clique numa célula para começar!';
+  MA.SFX.click(); build();
+});
+build();
+})();
+</script>
+</body>
+</html>

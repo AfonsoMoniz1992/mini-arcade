@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🧱 Breakout — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="game-head">
+    <a class="btn ghost" href="../../index.html">⬅️ arcade</a>
+    <h2>🧱 BREAKOUT</h2>
+    <div class="hudline"><span>⭐ <b id="score">0</b></span><span>❤️ <b id="lives">3</b></span><span>🏆 <b id="best">0</b></span></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="420" height="440"></canvas>
+    <div class="msg" id="msg">Move a barra com o rato/toque ou setas. ▶️ para começar!</div>
+    <p><button class="btn" id="startBtn">▶️ começar</button></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var MA=window.MA, $=MA.$;
+var cv=$('cv'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+var paddle={w:70,h:12,x:W/2-35,y:H-24,speed:6};
+var ball={x:W/2,y:H-40,r:6,dx:3,dy:-3};
+var rows=5, cols=8, bw=W/cols-6, bh=18, bricks=[];
+var score=0, lives=3, best=MA.gsave('breakout').best, running=false, raf=null;
+$('best').textContent=best;
+function buildBricks(){ bricks=[]; var colors=['#ff2d95','#ff9f1c','#ffe600','#39ff88','#00f0ff'];
+  for(var r=0;r<rows;r++) for(var c=0;c<cols;c++) bricks.push({x:c*(bw+6)+3,y:40+r*(bh+6)+r*0,w:bw,h:bh,alive:true,col:colors[r]}); }
+function reset(){ paddle.x=W/2-35; ball.x=W/2; ball.y=H-40; ball.dx=3*(Math.random()<.5?-1:1); ball.dy=-3; buildBricks(); score=0; lives=3; $('score').textContent=0; $('lives').textContent=3; }
+function draw(){
+  ctx.fillStyle='#05070f'; ctx.fillRect(0,0,W,H);
+  bricks.forEach(function(b){ if(!b.alive)return; ctx.fillStyle=b.col; ctx.shadowColor=b.col; ctx.shadowBlur=8; ctx.beginPath(); ctx.roundRect(b.x,b.y,b.w,b.h,4); ctx.fill(); });
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#00f0ff'; ctx.shadowColor='#00f0ff'; ctx.shadowBlur=12; ctx.beginPath(); ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,6); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=10; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,7); ctx.fill(); ctx.shadowBlur=0;
+}
+function loop(){
+  if(!running) return;
+  ball.x+=ball.dx; ball.y+=ball.dy;
+  if(ball.x<ball.r||ball.x>W-ball.r){ ball.dx*=-1; MA.tone(300,.05,'square',.06); }
+  if(ball.y<ball.r){ ball.dy*=-1; MA.tone(300,.05,'square',.06); }
+  if(ball.y>H-ball.r-2){
+    lives--; $('lives').textContent=lives; MA.SFX.no();
+    if(lives<=0){ gameOver(); return; }
+    ball.x=W/2; ball.y=H-40; ball.dx=3*(Math.random()<.5?-1:1); ball.dy=-3;
+  }
+  if(ball.y+paddle.h>=paddle.y && ball.y-paddle.h<paddle.y+paddle.h && ball.x>paddle.x-ball.r && ball.x<paddle.x+paddle.w+ball.r){
+    ball.dy=-Math.abs(ball.dy);
+    var hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);
+    ball.dx=hit*5; MA.tone(500,.06,'square',.07);
+  }
+  for(var i=0;i<bricks.length;i++){ var b=bricks[i]; if(!b.alive)continue;
+    if(ball.x>b.x-ball.r&&ball.x<b.x+b.w+ball.r&&ball.y>b.y-ball.r&&ball.y<b.y+b.h+ball.r){
+      b.alive=false; ball.dy*=-1; score+=10; $('score').textContent=score; MA.SFX.point();
+      if(bricks.every(function(x){return !x.alive;})){ win(); return; }
+      break;
+    }
+  }
+  draw();
+  raf=requestAnimationFrame(loop);
+}
+function gameOver(){ running=false; cancelAnimationFrame(raf); MA.SFX.lose();
+  if(score>best){ best=score; MA.record('breakout',score,score>=200?3:(score>=120?2:(score>=40?1:0))); $('best').textContent=best; }
+  $('msg').className='msg lose'; $('msg').textContent='💥 Fim! '+score+' pts — ▶️ outra vez'; }
+function win(){ running=false; cancelAnimationFrame(raf); MA.SFX.win(); MA.confetti(100);
+  if(score>best){ best=score; MA.record('breakout',score,3); $('best').textContent=best; }
+  $('msg').className='msg win'; $('msg').textContent='🎉 Limpo! '+score+' pts — ▶️ outra vez'; }
+function start(){ reset(); running=true; $('msg').className='msg'; $('msg').textContent='Vai! 🧱'; MA.SFX.click(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
+function move(dx){ paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x+dx)); }
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'){move(-paddle.speed);e.preventDefault();}
+  if(e.key==='ArrowRight'){move(paddle.speed);e.preventDefault();}
+  if(e.key===' '){ if(!running) start(); e.preventDefault(); }
+});
+function pointerMove(e){ var r=cv.getBoundingClientRect(); var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left; paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2)); }
+cv.addEventListener('mousemove',function(e){ if(running) pointerMove(e); });
+cv.addEventListener('touchmove',function(e){ if(running){pointerMove(e); e.preventDefault();} },{passive:false});
+cv.addEventListener('touchstart',function(e){ if(running) pointerMove(e); });
+$('startBtn').addEventListener('click',start);
+reset(); draw();
+})();
+</script>
+</body>
+</html>

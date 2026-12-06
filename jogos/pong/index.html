@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🏓 Pong — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="game-head">
+    <a class="btn ghost" href="../../index.html">⬅️ arcade</a>
+    <h2>🏓 PONG</h2>
+    <div class="hudline"><span>Tu <b id="p1">0</b></span><span>CPU <b id="p2">0</b></span><span>🏆 <b id="best">0</b></span></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="480" height="320"></canvas>
+    <div class="msg" id="msg">Setas ↑↓ ou toque para mover. Primeiro a 5 vence! ▶️ para começar</div>
+    <p><button class="btn" id="startBtn">▶️ começar</button></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var MA=window.MA, $=MA.$;
+var cv=$('cv'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+var p1={x:10,y:H/2-30,w:8,h:60}, p2={x:W-18,y:H/2-30,w:8,h:60};
+var ball={x:W/2,y:H/2,r:6,dx:4,dy:2};
+var s1=0,s2=0, best=MA.gsave('pong').best, running=false, raf=null;
+$('best').textContent=best;
+function reset(){ ball.x=W/2; ball.y=H/2; ball.dx=4*(Math.random()<.5?-1:1); ball.dy=(Math.random()*4-2)||2; p1.y=H/2-30; p2.y=H/2-30; }
+function draw(){
+  ctx.fillStyle='#05070f'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,240,255,.3)'; ctx.setLineDash([6,8]); ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#00f0ff'; ctx.shadowColor='#00f0ff'; ctx.shadowBlur=10; ctx.fillRect(p1.x,p1.y,p1.w,p1.h);
+  ctx.fillStyle='#ff2d95'; ctx.shadowColor='#ff2d95'; ctx.fillRect(p2.x,p2.y,p2.w,p2.h);
+  ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,7); ctx.fill(); ctx.shadowBlur=0;
+}
+function loop(){
+  if(!running) return;
+  ball.x+=ball.dx; ball.y+=ball.dy;
+  if(ball.y<ball.r||ball.y>H-ball.r) ball.dy*=-1;
+  if(ball.x-ball.r<p1.x+p1.w && ball.y>p1.y&&ball.y<p1.y+p1.h){ ball.dx=Math.abs(ball.dx)*1.05; ball.dy+=(ball.y-(p1.y+p1.h/2))/10; MA.tone(500,.05,'square',.07); }
+  if(ball.x+ball.r>p2.x && ball.y>p2.y&&ball.y<p2.y+p2.h){ ball.dx=-Math.abs(ball.dx)*1.05; ball.dy+=(ball.y-(p2.y+p2.h/2))/10; MA.tone(500,.05,'square',.07); }
+  p2.y += Math.max(-4,Math.min(4,(ball.y-(p2.y+p2.h/2))*.6));
+  p2.y=Math.max(0,Math.min(H-p2.h,p2.y));
+  if(ball.x<0){ s2++; $('p2').textContent=s2; MA.SFX.point(); afterPoint(); }
+  if(ball.x>W){ s1++; $('p1').textContent=s1; MA.SFX.point(); afterPoint(); }
+  if(s1>=5||s2>=5){ end(); return; }
+  draw(); raf=requestAnimationFrame(loop);
+}
+function afterPoint(){ if(s1<5&&s2<5){ reset(); } }
+function end(){ running=false; cancelAnimationFrame(raf); var won=s1>s2;
+  if(won){ MA.SFX.win(); MA.confetti(80); if(s1>best){best=s1; MA.record('pong',s1,3);} }
+  else MA.SFX.lose();
+  $('best').textContent=best;
+  $('msg').className='msg '+(won?'win':'lose'); $('msg').textContent=(won?'🎉 Ganhaste ':'😅 Perdeste ')+s1+'–'+s2+' — ▶️ outra vez'; }
+function start(){ s1=0;s2=0; $('p1').textContent=0; $('p2').textContent=0; reset(); running=true; $('msg').className='msg'; $('msg').textContent='Vai! 🏓'; MA.SFX.click(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowUp'){ p1.y=Math.max(0,p1.y-8); e.preventDefault(); }
+  if(e.key==='ArrowDown'){ p1.y=Math.min(H-p1.h,p1.y+8); e.preventDefault(); }
+  if(e.key===' '){ if(!running) start(); e.preventDefault(); }
+});
+function touch(e){ var r=cv.getBoundingClientRect(); var y=(e.touches?e.touches[0].clientY:e.clientY)-r.top; p1.y=Math.max(0,Math.min(H-p1.h,y-p1.h/2)); }
+cv.addEventListener('mousemove',function(e){ if(running) touch(e); });
+cv.addEventListener('touchmove',function(e){ if(running){touch(e); e.preventDefault();} },{passive:false});
+cv.addEventListener('touchstart',touch);
+$('startBtn').addEventListener('click',start);
+draw();
+})();
+</script>
+</body>
+</html>

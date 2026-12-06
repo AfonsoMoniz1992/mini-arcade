@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🃏 Memória — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(4,72px);gap:10px;justify-content:center}
+.mcard{width:72px;height:72px;border-radius:14px;border:1px solid rgba(0,240,255,.35);background:var(--panel2);
+  font-size:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s;user-select:none}
+.mcard.flip{background:rgba(0,240,255,.12);transform:rotateY(180deg)}
+.mcard .face{display:none;transform:rotateY(180deg)}
+.mcard.flip .face{display:block}
+.mcard .back{color:var(--neon);text-shadow:0 0 10px var(--neon)}
+.mcard.done{background:rgba(57,255,136,.2);border-color:var(--green);cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="game-head">
+    <a class="btn ghost" href="../../index.html">⬅️ arcade</a>
+    <h2>🃏 MEMÓRIA</h2>
+    <div class="hudline"><span>Jogadas <b id="moves">0</b></span><span>Pares <b id="pairs">0</b>/8</span><span>🏆 <b id="best">–</b></span></div>
+  </div>
+  <div class="stage">
+    <div class="mgrid" id="grid"></div>
+    <div class="msg" id="msg">Encontra os 8 pares! 🔄 para novo jogo</div>
+    <p><button class="btn" id="startBtn">🔄 novo jogo</button></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var MA=window.MA, $=MA.$;
+var EMOJIS=['🍕','🚀','🐱','🎸','🌵','🍩','🐙','⚽'];
+var first=null, lock=false, moves=0, pairs=0;
+var best=MA.gsave('memoria').best;
+$('best').textContent = best? best+' jogadas' : '–';
+function build(){
+  var deck=MA.shuffle(EMOJIS.concat(EMOJIS));
+  var g=$('grid'); g.innerHTML='';
+  first=null; lock=false; moves=0; pairs=0;
+  $('moves').textContent=0; $('pairs').textContent=0;
+  deck.forEach(function(e,i){
+    var c=document.createElement('button'); c.className='mcard'; c.dataset.e=e;
+    c.innerHTML='<span class="back">❓</span><span class="face">'+e+'</span>';
+    c.addEventListener('click',function(){ flip(c); });
+    g.appendChild(c);
+  });
+  $('msg').className='msg'; $('msg').textContent='Boa sorte! 🍀';
+}
+function flip(c){
+  if(lock||c.classList.contains('flip')||c.classList.contains('done')) return;
+  c.classList.add('flip'); MA.SFX.click();
+  if(!first){ first=c; return; }
+  moves++; $('moves').textContent=moves;
+  if(first.dataset.e===c.dataset.e){
+    first.classList.add('done'); c.classList.add('done'); MA.SFX.ok();
+    pairs++; $('pairs').textContent=pairs;
+    first=null;
+    if(pairs===8){
+      MA.SFX.win(); MA.confetti(80);
+      $('msg').className='msg win'; $('msg').textContent='🎉 Todos os pares em '+moves+' jogadas!';
+      if(!best||moves<best){ MA.record('memoria',moves,moves<=12?3:(moves<=18?2:1)); $('best').textContent=moves+' jogadas'; }
+    }
+  } else {
+    lock=true; var a=first, b=c; first=null;
+    MA.SFX.no();
+    setTimeout(function(){ a.classList.remove('flip'); b.classList.remove('flip'); lock=false; },700);
+  }
+}
+$('startBtn').addEventListener('click',function(){ MA.SFX.click(); build(); });
+build();
+})();
+</script>
+</body>
+</html>

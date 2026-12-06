@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🎮 Mini-Arcade do Afonso</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>🕹️ MINI-ARCADE</h1>
+    <p>Jogos clássicos + quiz de matemática · 100% HTML/CSS/JS · sem instalar nada</p>
+  </header>
+  <div class="hud">
+    <span class="pill">⭐ <span id="totStars">0</span></span>
+    <span class="pill">🏆 <span id="totBest">0</span> pts</span>
+    <span class="pill" id="sndBtn" style="cursor:pointer">🔊 som</span>
+    <span class="pill" id="vozBtn" style="cursor:pointer">🗣️ voz</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer>
+    Feito com ❤️ por Afonso · inspirado no jogo de matemática do <a href="https://github.com/r-amado/colegio" target="_blank" rel="noopener">r-amado/colegio</a> ·
+    código fonte em <a href="https://github.com/AfonsoMoniz1992/mini-arcade" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+</div>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  var MA = window.MA;
+  var GAMES = [
+    {id:'matquiz', ic:'🧮', nm:'MatQuiz 1.º ano', ds:'Quiz de matemática com estrelas, sons e voz — estilo arcade!', c:'#ffe600', url:'jogos/matquiz/'},
+    {id:'snake',   ic:'🐍', nm:'Cobrinha',        ds:'Clássico snake. Teclado ou D-pad tátil.',              c:'#39ff88', url:'jogos/snake/'},
+    {id:'breakout',ic:'🧱', nm:'Breakout',        ds:'Quebra todos os tijolos com a bolinha.',               c:'#ff9f1c', url:'jogos/breakout/'},
+    {id:'pong',    ic:'🏓', nm:'Pong',            ds:'Ténis de mesa contra o computador.',                   c:'#00f0ff', url:'jogos/pong/'},
+    {id:'invaders',ic:'👾', nm:'Space Invaders',  ds:'Defende a Terra dos invasores!',                       c:'#a06bff', url:'jogos/invaders/'},
+    {id:'minas',   ic:'💣', nm:'Campo Minado',    ds:'10×10 com 10 minas. Primeiro clique sempre seguro!',   c:'#ff2d95', url:'jogos/minas/'},
+    {id:'memoria', ic:'🃏', nm:'Memória',         ds:'Encontra os 8 pares de emojis.',                       c:'#39ff88', url:'jogos/memoria/'},
+    {id:'velha',   ic:'❌', nm:'Jogo da Velha',   ds:'Contra o computador — minimax, imbatível.',            c:'#00f0ff', url:'jogos/velha/'}
+  ];
+  function render(){
+    var ts=0, tb=0, h='';
+    GAMES.forEach(function(g){
+      var s = MA.gsave(g.id); ts += s.stars; tb += s.best;
+      h += '<a class="card" style="--c:'+g.c+'" href="'+g.url+'">'
+        + '<span class="ic">'+g.ic+'</span><span class="nm">'+g.nm+'</span>'
+        + '<span class="ds">'+g.ds+'</span>'
+        + '<span class="st">'+MA.starsHTML(s.stars)+'</span>'
+        + '<span class="best">'+(s.best?('Melhor: '+s.best+' pts'):'ainda não jogaste')+'</span></a>';
+    });
+    MA.$('grid').innerHTML = h;
+    MA.$('totStars').textContent = ts;
+    MA.$('totBest').textContent = tb;
+  }
+  MA.$('sndBtn').addEventListener('click', function(){
+    MA.save.snd = !MA.save.snd; MA.persist();
+    this.textContent = MA.save.snd ? '🔊 som' : '🔇 mudo';
+    if (MA.save.snd) MA.SFX.click();
+  });
+  MA.$('vozBtn').addEventListener('click', function(){
+    MA.save.voz = !MA.save.voz; MA.persist();
+    this.textContent = MA.save.voz ? '🗣️ voz' : '🔇 voz off';
+    if (MA.save.voz) MA.say('Voz ligada!');
+  });
+  MA.$('sndBtn').textContent = MA.save.snd ? '🔊 som' : '🔇 mudo';
+  MA.$('vozBtn').textContent = MA.save.voz ? '🗣️ voz' : '🔇 voz off';
+  render();
+})();
+</script>
+</body>
+</html>

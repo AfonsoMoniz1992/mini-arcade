@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>❌ Jogo da Velha — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.ttt{display:grid;grid-template-columns:repeat(3,90px);grid-template-rows:repeat(3,90px);gap:8px;justify-content:center}
+.ttt button{font-size:44px;border-radius:16px;border:1px solid rgba(0,240,255,.3);background:var(--panel2);color:var(--txt);cursor:pointer;transition:background .12s}
+.ttt button:hover:not(:disabled){background:rgba(0,240,255,.12)}
+.ttt button.x{color:var(--neon);text-shadow:0 0 12px var(--neon)}
+.ttt button.o{color:var(--pink);text-shadow:0 0 12px var(--pink)}
+.ttt button.win{background:rgba(57,255,136,.25);border-color:var(--green)}
+.ttt button:disabled{cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="game-head">
+    <a class="btn ghost" href="../../index.html">⬅️ arcade</a>
+    <h2>❌ JOGO DA VELHA</h2>
+    <div class="hudline"><span>Tu ❌ <b id="w">0</b></span><span>Empates <b id="d">0</b></span><span>CPU ⭕ <b id="l">0</b></span></div>
+  </div>
+  <div class="stage">
+    <div class="ttt" id="board"></div>
+    <div class="msg" id="msg">Tu és o ❌. Joga primeiro! 🔄 para reiniciar</div>
+    <p><button class="btn" id="startBtn">🔄 novo jogo</button></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var MA=window.MA, $=MA.$;
+var board, over, wins={x:0,o:0,d:0};
+var WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function build(){
+  board=Array(9).fill(''); over=false;
+  var b=$('board'); b.innerHTML='';
+  for(var i=0;i<9;i++){
+    (function(i){
+      var btn=document.createElement('button');
+      btn.addEventListener('click',function(){ play(i,btn); });
+      b.appendChild(btn);
+    })(i);
+  }
+  $('msg').className='msg'; $('msg').textContent='Tu és o ❌. Joga primeiro!';
+  updateScore();
+}
+function updateScore(){ $('w').textContent=wins.x; $('d').textContent=wins.d; $('l').textContent=wins.o; }
+function winner(b){
+  for(var i=0;i<WINS.length;i++){ var w=WINS[i]; if(b[w[0]]&&b[w[0]]===b[w[1]]&&b[w[1]]===b[w[2]]) return {p:b[w[0]],line:w}; }
+  if(b.every(function(c){return c;})) return {p:'d',line:null};
+  return null;
+}
+function play(i,btn){
+  if(over||board[i]) return;
+  board[i]='x'; btn.textContent='❌'; btn.className='x'; btn.disabled=true; MA.SFX.click();
+  var w=winner(board);
+  if(w){ finish(w); return; }
+  setTimeout(cpuMove,350);
+}
+function cpuMove(){
+  if(over) return;
+  var b=board.slice(), i=bestMove(b);
+  board[i]='o';
+  var btns=$('board').children;
+  btns[i].textContent='⭕'; btns[i].className='o'; btns[i].disabled=true;
+  MA.SFX.move();
+  var w=winner(board);
+  if(w) finish(w);
+}
+function finish(w){
+  over=true;
+  var msg=$('msg'), btns=$('board').children;
+  if(w.p==='x'){ wins.x++; msg.className='msg win'; msg.textContent='🎉 Ganhaste!'; MA.SFX.win(); MA.confetti(60); MA.record('velha',wins.x,3); }
+  else if(w.p==='o'){ wins.o++; msg.className='msg lose'; msg.textContent='😅 Ganha o CPU!'; MA.SFX.lose(); }
+  else { wins.d++; msg.className='msg'; msg.textContent='🤝 Empate!'; MA.SFX.click(); MA.record('velha',wins.x,1); }
+  if(w.line) w.line.forEach(function(i){ btns[i].classList.add('win'); });
+  updateScore();
+}
+function bestMove(b){
+  var best=-Infinity, move=-1;
+  for(var i=0;i<9;i++){
+    if(!b[i]){ b[i]='o'; var s=minimax(b,false); b[i]=''; if(s>best){ best=s; move=i; } }
+  }
+  return move;
+}
+function minimax(b, isMax){
+  var w=winner(b);
+  if(w) return w.p==='o'?10:(w.p==='x'?-10:0);
+  var scores=[];
+  for(var i=0;i<9;i++){
+    if(!b[i]){ b[i]=isMax?'o':'x'; scores.push(minimax(b,!isMax)); b[i]=''; }
+  }
+  return isMax?Math.max.apply(null,scores):Math.min.apply(null,scores);
+}
+$('startBtn').addEventListener('click',function(){ MA.SFX.click(); build(); });
+build();
+})();
+</script>
+</body>
+</html>

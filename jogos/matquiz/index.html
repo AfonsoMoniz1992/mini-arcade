@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🧮 MatQuiz 1.º ano — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- MENU -->
+  <div id="menu">
+    <header class="top"><h1>🧮 MATQUIZ</h1><p>Matemática 1.º ano · estilo arcade · 8 perguntas por nível</p></header>
+    <div class="hud"><span class="pill">⭐ <span id="totStars">0</span></span><span class="pill">🏆 <span id="totBest">0</span></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="album"><h3>Os teus autocolantes</h3><div class="stks" id="stks"></div></div>
+    <p style="text-align:center;margin-top:18px"><a class="btn ghost" href="../../index.html">⬅️ voltar à arcade</a></p>
+  </div>
+  <!-- JOGO -->
+  <div id="game" style="display:none">
+    <div class="game-head">
+      <a class="btn ghost" href="../../index.html" id="quitBtn">⬅️ sair</a>
+      <h2 id="lvTitle">Nível</h2>
+      <div class="hudline"><span>Pergunta <b id="qNum">1/8</b></span><span>⭐ <b id="qStars">0</b></span><span>🔥 <b id="streak">0</b></span></div>
+    </div>
+    <div class="stage">
+      <div class="q-visual" id="qVisual"></div>
+      <div class="q-prompt" id="qPrompt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+      <div class="msg" id="feedback"></div>
+    </div>
+  </div>
+  <!-- FIM -->
+  <div id="end" class="end" style="display:none">
+    <div class="big" id="endIc">🏆</div>
+    <h2 id="endTitle">Fim!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endText"></p>
+    <p><a class="btn" href="#" id="againBtn">🔁 jogar outra vez</a>
+       <a class="btn ghost" href="#" id="menuBtn">🏠 menu</a></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var MA = window.MA, $ = MA.$, R = MA.R, pick = MA.pick, shuffle = MA.shuffle;
+var W = ['zero','um','dois','três','quatro','cinco','seis','sete','nove','dez'];
+function wg(n,g){ if(g==='f'){ if(n===1)return 'uma'; if(n===2)return 'duas'; } return W[n]; }
+
+var LEVELS = [
+ {id:1, ic:'🍎', nm:'Quantidades',        col:'#ff2d95', big:'Identificação de quantidades'},
+ {id:2, ic:'🔟', nm:'Números até 10',     col:'#ff9f1c', big:'Números até 10'},
+ {id:3, ic:'🐊', nm:'Maior, menor, igual',col:'#39ff88', big:'Comparar e ordenar'},
+ {id:4, ic:'➕', nm:'Somar e subtrair',   col:'#00f0ff', big:'Adição e subtração'},
+ {id:5, ic:'🔁', nm:'Sequências',         col:'#a06bff', big:'Sequências de repetição'},
+ {id:6, ic:'🔵', nm:'Gráfico de pontos',  col:'#ff2d95', big:'Gráfico de pontos'},
+ {id:7, ic:'📝', nm:'Tabelas de contagem',col:'#39ff88', big:'Tabelas de contagem'},
+ {id:8, ic:'🤝', nm:'Amigos do 10',       col:'#ff9f1c', big:'Amigos do 10'}
+];
+var MIXL = {id:'mix', nm:'Desafio do Teste', ic:'🏆', big:'10 perguntas misturadas'};
+var STK = {1:'🍉',2:'🦆',3:'🐊',4:'🚀',5:'🌈',6:'🦄',7:'🦊',8:'🐙',mix:'🏆'};
+var OBJ = [
+ {e:'🍎',p:'maçãs',g:'f'},{e:'🎈',p:'balões',g:'m'},{e:'🌸',p:'flores',g:'f'},{e:'⭐',p:'estrelas',g:'f'},
+ {e:'🐟',p:'peixes',g:'m'},{e:'⚽',p:'bolas',g:'f'},{e:'🍦',p:'gelados',g:'m'},{e:'🐥',p:'pintainhos',g:'m'},
+ {e:'🍪',p:'bolachas',g:'f'},{e:'🚗',p:'carros',g:'m'},{e:'🍓',p:'morangos',g:'m'},{e:'🦋',p:'borboletas',g:'f'}
+];
+var TOYS = [['🚗','carrinhos'],['🪀','piões'],['🎨','lápis de cor'],['🧸','ursos'],['⚽','bolas'],['🎁','prendas'],['🛝','escorregas'],['🪁','papagaios']];
+
+/* ---------- visuais ---------- */
+function grp(n,e,cls){ var h='<div class="grp '+(cls||'')+'">'; for(var i=0;i<n;i++) h+='<span>'+e+'</span>'; return h+'</div>'; }
+function tenFrame(a,b,x,cls){
+  var h='<div class="tf '+(cls||'')+'">';
+  for(var i=0;i<10;i++){ var c=''; if(x){ c = i<a-x ? 'a' : (i<a ? 'x' : ''); } else { c = i<a ? 'a' : (i>=a && i<a+b ? 'b' : ''); } h+='<div class="'+c+'"></div>'; }
+  return h+'</div>';
+}
+function dice(n){ var p=[[],[1],[0,2],[0,1,2],[0,2,3,5],[0,2,3,4,5],[0,1,2,4,5,6]]; var cells=p[n]||[];
+  var h='<svg width="70" height="70" viewBox="0 0 7 7" style="background:#fff;border-radius:12px">';
+  cells.forEach(function(c){ h+='<circle cx="'+(1+(c%3)*2.5)+'" cy="'+(1+Math.floor(c/3)*2.5)+'" r="0.7" fill="#121829"/>'; });
+  return h+'</svg>'; }
+function nlineSVG(o){
+  o=o||{}; var start=o.start||0, n=o.n||0, dir=o.dir||0, missing=o.missing;
+  var lo=start, hi=start; if(dir===1){hi=start+n;} else if(dir===-1){lo=start-n;}
+  var vals=[]; for(var i=lo;i<=hi;i++) vals.push(i);
+  if(missing!=null && vals.indexOf(missing)<0) vals.push(missing);
+  vals.sort(function(a,b){return a-b;});
+  var w=Math.max(240, vals.length*44), h=64;
+  var x0=30, x1=w-30, span=Math.max(1,hi-lo);
+  function X(v){ return x0 + (x1-x0)*(v-lo)/span; }
+  var s='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">';
+  s+='<line x1="10" y1="32" x2="'+(w-10)+'" y2="32" stroke="#8b93b8" stroke-width="2"/>';
+  vals.forEach(function(v){
+    s+='<line x1="'+X(v)+'" y1="26" x2="'+X(v)+'" y2="38" stroke="#8b93b8" stroke-width="2"/>';
+    s+='<text x="'+X(v)+'" y="56" text-anchor="middle" fill="#e8ecff" font-size="15" font-weight="bold">'+(v===missing?'?':v)+'</text>';
+  });
+  if(dir===1){ s+='<path d="M '+(w-8)+' 32 l -10 -6 v 12 z" fill="#8b93b8"/>'; }
+  if(dir===-1){ s+='<path d="M 8 32 l 10 -6 v 12 z" fill="#8b93b8"/>'; }
+  return s+'</svg>';
+}
+function tallySVG(n){
+  var h='<svg class="tally" width="'+(8+Math.ceil(n/5)*26)+'" height="40" viewBox="0 0 '+(8+Math.ceil(n/5)*26)+' 40">';
+  var groups=Math.ceil(n/5), rem=n%5, x=4;
+  for(var g=0; g<groups; g++){
+    var c = (g===groups-1)? rem : 5;
+    for(var i=0;i<Math.min(c,4);i++){ h+='<line x1="'+x+'" y1="6" x2="'+x+'" y2="34" stroke="#e8ecff" stroke-width="3" stroke-linecap="round"/>'; x+=6; }
+    if(c===5){ h+='<line x1="'+(x-24)+'" y1="34" x2="'+x+'" y2="6" stroke="#ffe600" stroke-width="3" stroke-linecap="round"/>'; }
+    x+=6;
+  }
+  return h+'</svg>';
+}
+function pw(q,a,b){
+  return '<div class="cmp"><span class="q">'+q+'</span><span>=</span><div>'+tenFrame(a,0,0,'sm')+'</div><span>+</span><div>'+tenFrame(0,b,0,'sm')+'</div></div>';
+}
+function sgSym(a,b){ return a>b?'>':(a<b?'<':'='); }
+function sgSay(a,b){ return a>b? W[a]+' é maior do que '+W[b] : (a<b? W[a]+' é menor do que '+W[b] : W[a]+' é igual a '+W[b]); }
+function sgOpts(a,b){
+  var opts=[{html:'<span class="n">&gt;</span>',ok:a>b},{html:'<span class="n">&lt;</span>',ok:a<b},{html:'<span class="n">=</span>',ok:a===b}];
+  return shuffle(opts);
+}
+function numOpts(ans,n,lo,hi){
+  var set={}, out=[], tries=0;
+  out.push({html:'<span class="n">'+ans+'</span>',ok:true});
+  while(out.length<n && tries<200){ tries++; var v=R(lo,hi); if(v!==ans && !set[v]){ set[v]=1; out.push({html:'<span class="n">'+v+'</span>',ok:false}); } }
+  return shuffle(out);
+}
+function emOpts(labels,ans){
+  return shuffle(labels.map(function(l){ return {html:l, ok:l===ans}; }));
+}
+
+/* ---------- geradores por nível ---------- */
+var G = {};
+G[1]=function(){
+  var v=R(1,3), n=R(1,8), o=pick(OBJ);
+  if(v===1) return {prompt:'Quantos '+o.p+' há?', speak:'Quantos '+o.p+' há?', visual:grp(n,o.e,'md'), opts:numOpts(n,3,1,10), ans:n, ansText:'São <b>'+n+'</b> '+o.p, ansSay:'Há '+wg(n,o.g)+' '+o.p+'.'};
+  if(v===2){ var gone=R(1,n-1); return {prompt:'Quantos '+o.p+' já comeram?', speak:'Quantos '+o.p+' desapareceram?', visual:grp(n,o.e,'md gone'+gone), opts:numOpts(gone,3,1,10), ans:gone, ansText:'Desapareceram <b>'+gone+'</b>', ansSay:'Desapareceram '+wg(gone,o.g)+'.', gone:true, n:n, e:o.e}; }
+  var m=R(2,7), others=shuffle([m-1,m+1,R(1,10)].filter(function(x){return x>=1&&x<=10&&x!==m;})).slice(0,2);
+  var all=shuffle([m].concat(others));
+  return {prompt:'Qual é o MAIOR número?', speak:'Qual é o maior número?', visual:'<div class="row">'+all.map(function(v){return '<span class="bigword" style="font-size:38px">'+v+'</span>';}).join('')+'</div>', layout:'l-row', opts:all.map(function(v){return {html:'<span class="n">'+v+'</span>',ok:v===m};}), ans:m, ansText:'O maior é o <b>'+m+'</b> 💚', ansSay:'O maior número é '+W[m]+'.'};
+};
+G[2]=function(){
+  var v=R(1,3), n=R(0,10);
+  if(v===1) return {prompt:'Que número está na moldura?', speak:'Que número está na moldura?', visual:tenFrame(n,0,0), opts:numOpts(n,3,0,10), ans:n, ansText:'É o <b>'+n+'</b>', ansSay:'É o '+W[n]+'.'};
+  if(v===2){ var miss=R(0,10); return {prompt:'Que número falta na reta?', speak:'Que número falta na reta numérica?', visual:nlineSVG({missing:miss}), opts:numOpts(miss,3,0,10), ans:miss, ansText:'Falta o <b>'+miss+'</b>', ansSay:'Falta o '+W[miss]+'.', hint:'Conta do zero até ao ponto de interrogação.'}; }
+  var seq=[R(0,4)], step=R(1,3); for(var i=1;i<5;i++) seq.push(seq[i-1]+step); var mi=R(0,4); var ans=seq[mi]; seq[mi]='?';
+  return {prompt:'Continua a sequência!', speak:'Continua a sequência de números.', visual:'<div class="eq">'+seq.join(' → ')+'</div>', opts:numOpts(ans,3,0,12), ans:ans, ansText:'Falta o <b>'+ans+'</b>', ansSay:'Falta o '+W[ans]+'.', hint:'Soma sempre '+step+' ao número anterior.'};
+};
+G[3]=function(){
+  var v=R(1,3);
+  if(v===1){ var a=R(1,6), b=(Math.random()<.3)?a:R(1,6); return {prompt:'Conta as pintas. Que sinal fica no meio?', speak:'Conta as pintas dos dois dados. Que sinal fica no meio?', visual:'<div class="row">'+dice(a)+'<span class="bigword" style="font-size:38px">?</span>'+dice(b)+'</div>', opts:sgOpts(a,b), ansText:a+' <b>'+sgSym(a,b)+'</b> '+b, ansSay:sgSay(a,b)+'.', hint:'O jacaré abre a boca para o lado que tem mais pintas.'}; }
+  var n=R(2,8), gt=Math.random()<.5, c=gt?R(n+1,10):R(0,n-1);
+  var others=shuffle((gt? (function(){var r=[];for(var i=0;i<=n;i++)r.push(i);return r;})() : (function(){var r=[];for(var i=n;i<=10;i++)r.push(i);return r;})())).filter(function(x){return x!==c;}).slice(0,2);
+  var all=shuffle([c].concat(others));
+  return {prompt:'Que número torna a frase verdadeira?', speak:'Que número é '+(gt?'maior':'menor')+' do que '+W[n]+'?', visual:'<div class="eq">? '+(gt?'&gt;':'&lt;')+' '+n+'</div>', opts:all.map(function(x){return {html:'<span class="n">'+x+'</span>',ok:x===c};}), ans:c, ansText:c+' '+(gt?'&gt;':'&lt;')+' '+n+' 💚', ansSay:W[c]+' é '+(gt?'maior':'menor')+' do que '+W[n]+'.', hint:'Procura um número '+(gt?'maior':'menor')+' do que '+n+'.'};
+};
+G[4]=function(){
+  var v=R(1,3);
+  if(v===1){ var a=R(1,7), b=R(1,Math.min(4,10-a)), t=a+b; return {prompt:'Calcula com a reta', speak:'Quanto é '+W[a]+' mais '+W[b]+'?', visual:nlineSVG({start:a,n:b,dir:1})+'<div class="eq s">'+a+' + '+b+' = <b>?</b></div>', opts:numOpts(t,3,0,10), ans:t, ansText:a+' + '+b+' = <b>'+t+'</b>', ansSay:W[a]+' mais '+W[b]+' é '+W[t]+'.', hint:'Começa no '+a+' e dá '+b+' saltos para a frente.'}; }
+  var a=R(3,10), b=R(1,Math.min(4,a)), t=a-b;
+  if(v===2) return {prompt:'Calcula com a reta', speak:'Quanto é '+W[a]+' menos '+W[b]+'?', visual:nlineSVG({start:a,n:b,dir:-1})+'<div class="eq s">'+a+' − '+b+' = <b>?</b></div>', opts:numOpts(t,3,0,10), ans:t, ansText:a+' − '+b+' = <b>'+t+'</b>', ansSay:W[a]+' menos '+W[b]+' é '+W[t]+'.', hint:'Começa no '+a+' e dá '+b+' saltos para trás.'};
+  var a=R(1,6), b=R(1,Math.min(5,10-a)), w=a+b;
+  return {prompt:'Junta as duas partes. Qual é o todo?', speak:'Junta as duas partes. Qual é o todo?', visual:pw('?',a,b), opts:numOpts(w,3,0,10), ans:w, ansText:'O todo é <b>'+w+'</b>', ansSay:'O todo é '+W[w]+'.'};
+};
+G[5]=function(){
+  var base=pick([2,3,5,10]), k=R(3,5), seq=[]; for(var i=0;i<k;i++) seq.push(base*i + (base===10?0:R(0,1)));
+  var u = base===10 ? [0,10,20,30,40,50] : seq.slice();
+  var missingIdx=R(1,k-1), ans=seq[missingIdx];
+  var shown=seq.map(function(v,i){return i===missingIdx?'?':v;});
+  var opts=numOpts(ans,3,0,Math.max.apply(null,seq)+5);
+  return {prompt:'Toca na figura intrusa!', speak:'Qual é o padrão? Que número falta?', visual:'<div class="row">'+shown.map(function(v){return '<span class="bigword" style="font-size:34px">'+v+'</span>';}).join('')+'</div>', opts:opts, ans:ans, ansText:'Falta o <b>'+ans+'</b>', ansSay:'Falta o '+W[ans]+'.', hint:'Aumenta de '+base+' em '+base+'.'};
+};
+G[6]=function(){
+  var nCat=R(3,4), toys=shuffle(TOYS).slice(0,nCat), cs=[]; for(var i=0;i<nCat;i++) cs.push(R(1,8));
+  var mx=Math.max.apply(null,cs);
+  var h='<div><div style="font-size:14px;color:#8b93b8;margin-bottom:6px">Brincadeiras preferidas da turma</div><div class="plot" style="height:'+(mx*24+10)+'px">';
+  cs.forEach(function(c){ h+='<div class="col">'; for(var i=0;i<c;i++) h+='<div class="dot"></div>'; h+='</div>'; });
+  h+='</div><div class="plabels">'+toys.map(function(t){return '<span>'+t[0]+'</span>';}).join('')+'</div><div class="leg">● = 1 aluno</div></div>';
+  var v=R(1,2), idx=R(0,nCat-1);
+  if(v===1){ var ans=cs[idx]; return {prompt:'Quantos alunos escolheram '+toys[idx][1]+'?', speak:'Quantos alunos escolheram '+toys[idx][1]+'? Conta os pontos.', visual:h, opts:numOpts(ans,3,0,10), ans:ans, ansText:'São <b>'+ans+'</b> alunos', ansSay:'São '+W[ans]+' alunos.'}; }
+  var most=v===2, bi=cs.indexOf(most?mx:Math.min.apply(null,cs));
+  return {prompt:most?'Qual é a PREFERIDA? (mais pontos)':'Qual é a MENOS escolhida?', speak:most?'Qual é a preferida? A que tem mais pontos.':'Qual foi a menos escolhida?', visual:h, layout:'l-row', opts:emOpts(toys.map(function(t){return t[0];}),toys[bi][0]), ans:toys[bi][0], ansText:'É a coluna com '+(most?'mais':'menos')+' pontos: '+toys[bi][0], ansSay:'É a coluna com '+(most?'mais':'menos')+' pontos.'};
+};
+G[7]=function(){
+  var nCat=R(3,4), cols=shuffle(['🟦','🟨','🟩','🟥','🟪']).slice(0,nCat), v=R(1,3);
+  var hint='<div class="leg">Cada risco vale 1 · este símbolo vale 5: '+tallySVG(5)+'</div>';
+  if(v===1||v===2){
+    var cs=[]; for(var i=0;i<nCat;i++) cs.push(R(1,8));
+    var t='<table class="tbl"><tr><th>Cor</th><th>Contagem</th></tr>';
+    cols.forEach(function(c,i){ t+='<tr><td>'+c+'</td><td>'+tallySVG(cs[i])+'</td></tr>'; }); t+='</table>';
+    if(v===1){ var idx=R(0,nCat-1), ans=cs[idx]; return {prompt:'Quantos há de '+cols[idx]+'?', speak:'Quantos quadrados desta cor há?', visual:t+hint, opts:numOpts(ans,3,0,10), ans:ans, ansText:'Há <b>'+ans+'</b>', ansSay:'Há '+W[ans]+'.'}; }
+    var most=Math.random()<.5, ext=most?Math.max.apply(null,cs):Math.min.apply(null,cs), bi=cs.indexOf(ext);
+    return {prompt:'Que cor tem '+(most?'MAIS':'MENOS')+'?', speak:'Que cor tem '+(most?'mais':'menos')+' riscos?', visual:t, layout:'l-row', opts:emOpts(cols,cols[bi]), ans:cols[bi], ansText:'É a cor com '+(most?'mais':'menos')+' riscos: '+cols[bi], ansSay:'É a cor com '+(most?'mais':'menos')+' riscos.'};
+  }
+  var cnt=[], tot=0; for(var i=0;i<nCat;i++){ var mxc=Math.min(5,10-tot-(nCat-i-1)); var c=R(1,Math.max(1,mxc)); cnt.push(c); tot+=c; }
+  var bricks=[]; cols.forEach(function(c,i){ for(var k=0;k<cnt[i];k++) bricks.push(c); }); bricks=shuffle(bricks);
+  var idx2=R(0,nCat-1), ans2=cnt[idx2];
+  return {prompt:'Quantos blocos de '+cols[idx2]+' há?', speak:'Conta os blocos desta cor.', visual:'<div class="bricks">'+bricks.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>'+hint, opts:numOpts(ans2,3,1,10), ans:ans2, ansText:'Há <b>'+ans2+'</b> blocos', ansSay:'Há '+W[ans2]+' blocos.'};
+};
+G[8]=function(){
+  var v=R(1,4), k=R(1,9), ans=10-k;
+  if(v===1) return {prompt:'Quantos faltam para fazer 10?', speak:'Quantos faltam para fazer dez?', visual:tenFrame(k,0,0), opts:numOpts(ans,3,0,10), ans:ans, ansText:'Faltam <b>'+ans+'</b>', ansSay:'Faltam '+W[ans]+'.'};
+  if(v===2) return {prompt:'Completa para chegar a 10', speak:W[k]+' mais quanto é dez?', visual:'<div class="eq">'+k+' + <b>?</b> = 10</div>'+tenFrame(k,0,0), opts:numOpts(ans,3,0,10), ans:ans, ansText:k+' + <b>'+ans+'</b> = 10', ansSay:W[k]+' mais '+W[ans]+' é dez.'};
+  if(v===3) return {prompt:'Quem é o amigo do '+k+' para fazer 10?', speak:'Quem é o amigo do '+W[k]+' para fazer dez?', visual:'<div class="eq">'+k+' + ? = 10</div>', opts:numOpts(ans,3,0,10), ans:ans, ansText:'O amigo do '+k+' é o <b>'+ans+'</b>', ansSay:'O amigo do '+W[k]+' é o '+W[ans]+'.'};
+  var good=R(1,9), gs=[good,10-good], others=[], tries=0;
+  while(others.length<2 && tries<50){ tries++; var x=R(1,9), y=R(1,9); if(x+y!==10 && !others.some(function(o){return o[0]===x&&o[1]===y;})) others.push([x,y]); }
+  var all=shuffle([gs].concat(others));
+  return {prompt:'Qual conta dá 10?', speak:'Qual destas contas dá dez?', visual:'', layout:'l-col', opts:all.map(function(p){return {html:'<span class="n" style="color:#39ff88">'+p[0]+' + '+p[1]+'</span>', ok:p[0]+p[1]===10};}), ansText:'A conta que dá 10 é a verde 💚', ansSay:'A conta que dá dez é a verde.'};
+};
+
+/* ---------- estado do jogo ---------- */
+var S = {lvl:null, i:0, N:8, score:0, streak:0, ok:0, locked:false, used:{}, res:[]};
+function gsave(id){ return MA.gsave('matquiz_'+id); }
+
+function renderMenu(){
+  var h='', ts=0, tb=0;
+  LEVELS.forEach(function(L){
+    var d=gsave(L.id); ts+=d.stars; tb+=d.best;
+    h+='<a class="card" style="--c:'+L.col+'" href="#" data-l="'+L.id+'"><span class="ic">'+L.ic+'</span><span class="nm">'+L.nm+'</span><span class="ds">'+L.big+'</span><span class="st">'+MA.starsHTML(d.stars)+'</span><span class="best">'+(d.best?('Melhor: '+d.best+'/8'):'ainda não jogaste')+'</span></a>';
+  });
+  var m=gsave('mix'); ts+=m.stars; tb+=m.best;
+  h+='<a class="card" style="--c:#ffe600;grid-column:1/-1" href="#" data-l="mix"><span class="ic">🏆</span><span class="nm">Desafio do Teste</span><span class="ds">10 perguntas misturadas de todos os níveis</span><span class="st">'+MA.starsHTML(m.stars)+'</span><span class="best">'+(m.best?('Melhor: '+m.best+'/10'):'')+'</span></a>';
+  $('grid').innerHTML=h;
+  var stks=''; LEVELS.concat([MIXL]).forEach(function(L){ var on=gsave(L.id).stars>0; stks+='<span class="'+(on?'on':'')+'">'+(on?STK[L.id]:'?')+'</span>'; });
+  $('stks').innerHTML=stks;
+  $('totStars').textContent=ts; $('totBest').textContent=tb;
+  Array.prototype.forEach.call(document.querySelectorAll('#grid .card'), function(c){
+    c.addEventListener('click', function(e){ e.preventDefault(); MA.SFX.click(); start(c.getAttribute('data-l')); });
+  });
+}
+
+function genQ(){
+  var lvl = S.lvl==='mix' ? R(1,8) : S.lvl;
+  var q, tries=0;
+  do { q = G[lvl](); tries++; } while(S.used[q.sig] && tries<30);
+  if(S.used[q.sig]){ S.used={}; q=G[lvl](); }
+  S.used[q.sig]=1;
+  return q;
+}
+
+function start(lvl){
+  S.lvl=lvl; S.i=0; S.score=0; S.streak=0; S.ok=0; S.used={}; S.res=[];
+  var info = lvl==='mix'?MIXL:LEVELS[lvl-1];
+  S.N = lvl==='mix'?10:8;
+  $('lvTitle').textContent = info.ic+' '+info.nm;
+  $('menu').style.display='none'; $('end').style.display='none'; $('game').style.display='block';
+  nextQ();
+}
+function nextQ(){
+  S.i++; S.locked=false;
+  if(S.i>S.N){ finish(); return; }
+  var q=genQ(); S.q=q;
+  $('qNum').textContent=S.i+'/'+S.N;
+  $('qStars').textContent=S.score;
+  $('streak').textContent=S.streak;
+  $('qPrompt').textContent=q.prompt;
+  $('qVisual').innerHTML=q.visual||'';
+  $('tip').textContent=q.hint||'';
+  $('feedback').textContent=''; $('feedback').className='msg';
+  var box=$('opts'); box.className='opts '+(q.layout||''); box.innerHTML='';
+  q.opts.forEach(function(o){
+    var b=document.createElement('button'); b.className='opt'; b.innerHTML=o.html;
+    b.addEventListener('click', function(){ choose(b,o,q); });
+    box.appendChild(b);
+  });
+  MA.say(q.speak||q.prompt);
+}
+function choose(btn,opt,q){
+  if(S.locked) return; S.locked=true;
+  Array.prototype.forEach.call($('opts').children, function(b){ b.disabled=true; });
+  var fb=$('feedback');
+  if(opt.ok){
+    S.ok++; S.score++; S.streak++;
+    btn.classList.add('ok'); fb.className='msg win'; fb.innerHTML='✅ Correto! '+(q.ansText||'');
+    MA.SFX.ok(); MA.say(q.ansSay||'Muito bem!');
+    if(S.streak>=3){ MA.confetti(30); }
+  } else {
+    S.streak=0; btn.classList.add('no');
+    Array.prototype.forEach.call($('opts').children, function(b,i){ if(q.opts[i].ok) b.classList.add('ok'); });
+    fb.className='msg lose'; fb.innerHTML='❌ '+ (q.ansText||'Quase!');
+    MA.SFX.no(); MA.say(q.ansSay||'Quase! Tenta outra vez.');
+  }
+  setTimeout(nextQ, opt.ok?1400:2200);
+}
+function finish(){
+  $('game').style.display='none'; $('end').style.display='block';
+  var stars=MA.starsFor(S.ok,S.N);
+  var id=S.lvl;
+  MA.record('matquiz_'+id, S.ok, stars);
+  var ic = stars===3?'🏆':(stars>=1?'🎉':'💪');
+  $('endIc').textContent = STK[id]||ic;
+  $('endTitle').textContent = stars===3?'PERFEITO!':(stars===2?'Muito bom!':(stars===1?'Bom trabalho!':'Pratica mais!'));
+  $('endStars').innerHTML=MA.starsHTML(stars);
+  $('endText').textContent='Acertaste '+S.ok+' de '+S.N+' perguntas.';
+  if(stars===3){ MA.SFX.win(); MA.confetti(120); } else if(stars>=1){ MA.SFX.win(); MA.confetti(40); } else { MA.SFX.lose(); }
+  MA.say($('endTitle').textContent+' Acertaste '+S.ok+' de '+S.N+'.');
+  renderMenu();
+}
+$('againBtn').addEventListener('click', function(e){ e.preventDefault(); MA.SFX.click(); start(S.lvl); });
+$('menuBtn').addEventListener('click', function(e){ e.preventDefault(); MA.SFX.click(); $('end').style.display='none'; $('menu').style.display='block'; renderMenu(); });
+renderMenu();
+})();
+</script>
+</body>
+</html>
