@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b0f1a">
 <title>🧮 MatQuiz 1.º ano — Mini-Arcade</title>
 <link rel="stylesheet" href="../../css/style.css">
+<style>.tf{display:grid;grid-template-columns:repeat(5,22px);width:max-content}.tf div.empty{background:transparent;opacity:.5}.grp .crossed{opacity:.55;text-decoration:line-through}</style>
 </head>
 <body>
 <div class="wrap">
@@ -47,7 +48,7 @@
 (function(){
 'use strict';
 var MA = window.MA, $ = MA.$, R = MA.R, pick = MA.pick, shuffle = MA.shuffle;
-var W = ['zero','um','dois','três','quatro','cinco','seis','sete','nove','dez'];
+var W = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
 function wg(n,g){ if(g==='f'){ if(n===1)return 'uma'; if(n===2)return 'duas'; } return W[n]; }
 
 var LEVELS = [
@@ -73,16 +74,16 @@ var TOYS = [['🚗','carrinhos'],['🪀','piões'],['🎨','lápis de cor'],['�
 function grp(n,e,cls){ var h='<div class="grp '+(cls||'')+'">'; for(var i=0;i<n;i++) h+='<span>'+e+'</span>'; return h+'</div>'; }
 function tenFrame(a,b,x,cls){
   var h='<div class="tf '+(cls||'')+'">';
-  for(var i=0;i<10;i++){ var c=''; if(x){ c = i<a-x ? 'a' : (i<a ? 'x' : ''); } else { c = i<a ? 'a' : (i>=a && i<a+b ? 'b' : ''); } h+='<div class="'+c+'"></div>'; }
+  for(var i=0;i<10;i++){ var c='empty'; if(x){ c = i<a-x ? 'a' : (i<a ? 'x' : 'empty'); } else { c = i<a ? 'a' : (i>=a && i<a+b ? 'b' : 'empty'); } h+='<div class="'+c+'"></div>'; }
   return h+'</div>';
 }
-function dice(n){ var p=[[],[1],[0,2],[0,1,2],[0,2,3,5],[0,2,3,4,5],[0,1,2,4,5,6]]; var cells=p[n]||[];
+function dice(n){ var p=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]; var cells=p[n]||[];
   var h='<svg width="70" height="70" viewBox="0 0 7 7" style="background:#fff;border-radius:12px">';
   cells.forEach(function(c){ h+='<circle cx="'+(1+(c%3)*2.5)+'" cy="'+(1+Math.floor(c/3)*2.5)+'" r="0.7" fill="#121829"/>'; });
   return h+'</svg>'; }
 function nlineSVG(o){
   o=o||{}; var start=o.start||0, n=o.n||0, dir=o.dir||0, missing=o.missing;
-  var lo=start, hi=start; if(dir===1){hi=start+n;} else if(dir===-1){lo=start-n;}
+  var lo=dir===0 && missing!=null ? 0 : start, hi=dir===0 && missing!=null ? 10 : start; if(dir===1){hi=start+n;} else if(dir===-1){lo=start-n;}
   var vals=[]; for(var i=lo;i<=hi;i++) vals.push(i);
   if(missing!=null && vals.indexOf(missing)<0) vals.push(missing);
   vals.sort(function(a,b){return a-b;});
@@ -103,7 +104,7 @@ function tallySVG(n){
   var h='<svg class="tally" width="'+(8+Math.ceil(n/5)*26)+'" height="40" viewBox="0 0 '+(8+Math.ceil(n/5)*26)+' 40">';
   var groups=Math.ceil(n/5), rem=n%5, x=4;
   for(var g=0; g<groups; g++){
-    var c = (g===groups-1)? rem : 5;
+    var c = (g===groups-1 && rem)? rem : 5;
     for(var i=0;i<Math.min(c,4);i++){ h+='<line x1="'+x+'" y1="6" x2="'+x+'" y2="34" stroke="#e8ecff" stroke-width="3" stroke-linecap="round"/>'; x+=6; }
     if(c===5){ h+='<line x1="'+(x-24)+'" y1="34" x2="'+x+'" y2="6" stroke="#ffe600" stroke-width="3" stroke-linecap="round"/>'; }
     x+=6;
@@ -134,8 +135,8 @@ var G = {};
 G[1]=function(){
   var v=R(1,3), n=R(1,8), o=pick(OBJ);
   if(v===1) return {prompt:'Quantos '+o.p+' há?', speak:'Quantos '+o.p+' há?', visual:grp(n,o.e,'md'), opts:numOpts(n,3,1,10), ans:n, ansText:'São <b>'+n+'</b> '+o.p, ansSay:'Há '+wg(n,o.g)+' '+o.p+'.'};
-  if(v===2){ var gone=R(1,n-1); return {prompt:'Quantos '+o.p+' já comeram?', speak:'Quantos '+o.p+' desapareceram?', visual:grp(n,o.e,'md gone'+gone), opts:numOpts(gone,3,1,10), ans:gone, ansText:'Desapareceram <b>'+gone+'</b>', ansSay:'Desapareceram '+wg(gone,o.g)+'.', gone:true, n:n, e:o.e}; }
-  var m=R(2,7), others=shuffle([m-1,m+1,R(1,10)].filter(function(x){return x>=1&&x<=10&&x!==m;})).slice(0,2);
+  if(v===2){ n=R(2,8); var gone=R(1,n-1); return {prompt:'Quantos '+o.p+' têm um risco?', speak:'Quantos '+o.p+' têm um risco?', visual:'<div class="grp md">'+Array.from({length:n},function(_,i){return '<span'+(i<gone?' class="crossed"':'')+'>'+o.e+'</span>';}).join('')+'</div>', opts:numOpts(gone,3,1,10), ans:gone, ansText:'Têm um risco: <b>'+gone+'</b>', ansSay:'Têm um risco: '+wg(gone,o.g)+'.', gone:true, n:n, e:o.e}; }
+  var m=R(3,10), others=shuffle(Array.from({length:m-1},function(_,i){return i+1;})).slice(0,2);
   var all=shuffle([m].concat(others));
   return {prompt:'Qual é o MAIOR número?', speak:'Qual é o maior número?', visual:'<div class="row">'+all.map(function(v){return '<span class="bigword" style="font-size:38px">'+v+'</span>';}).join('')+'</div>', layout:'l-row', opts:all.map(function(v){return {html:'<span class="n">'+v+'</span>',ok:v===m};}), ans:m, ansText:'O maior é o <b>'+m+'</b> 💚', ansSay:'O maior número é '+W[m]+'.'};
 };
@@ -143,8 +144,8 @@ G[2]=function(){
   var v=R(1,3), n=R(0,10);
   if(v===1) return {prompt:'Que número está na moldura?', speak:'Que número está na moldura?', visual:tenFrame(n,0,0), opts:numOpts(n,3,0,10), ans:n, ansText:'É o <b>'+n+'</b>', ansSay:'É o '+W[n]+'.'};
   if(v===2){ var miss=R(0,10); return {prompt:'Que número falta na reta?', speak:'Que número falta na reta numérica?', visual:nlineSVG({missing:miss}), opts:numOpts(miss,3,0,10), ans:miss, ansText:'Falta o <b>'+miss+'</b>', ansSay:'Falta o '+W[miss]+'.', hint:'Conta do zero até ao ponto de interrogação.'}; }
-  var seq=[R(0,4)], step=R(1,3); for(var i=1;i<5;i++) seq.push(seq[i-1]+step); var mi=R(0,4); var ans=seq[mi]; seq[mi]='?';
-  return {prompt:'Continua a sequência!', speak:'Continua a sequência de números.', visual:'<div class="eq">'+seq.join(' → ')+'</div>', opts:numOpts(ans,3,0,12), ans:ans, ansText:'Falta o <b>'+ans+'</b>', ansSay:'Falta o '+W[ans]+'.', hint:'Soma sempre '+step+' ao número anterior.'};
+  var step=R(1,2), seq=[R(0,10-4*step)]; for(var i=1;i<5;i++) seq.push(seq[i-1]+step); var mi=R(0,4); var ans=seq[mi]; seq[mi]='?';
+  return {prompt:'Continua a sequência!', speak:'Continua a sequência de números.', visual:'<div class="eq">'+seq.join(' → ')+'</div>', opts:numOpts(ans,3,0,10), ans:ans, ansText:'Falta o <b>'+ans+'</b>', ansSay:'Falta o '+W[ans]+'.', hint:'Soma sempre '+step+' ao número anterior.'};
 };
 G[3]=function(){
   var v=R(1,3);
@@ -163,16 +164,16 @@ G[4]=function(){
   return {prompt:'Junta as duas partes. Qual é o todo?', speak:'Junta as duas partes. Qual é o todo?', visual:pw('?',a,b), opts:numOpts(w,3,0,10), ans:w, ansText:'O todo é <b>'+w+'</b>', ansSay:'O todo é '+W[w]+'.'};
 };
 G[5]=function(){
-  var base=pick([2,3,5,10]), k=R(3,5), seq=[]; for(var i=0;i<k;i++) seq.push(base*i + (base===10?0:R(0,1)));
-  var u = base===10 ? [0,10,20,30,40,50] : seq.slice();
+  var base=pick([1,2]), k=R(3,5), seq=[], first=R(0,10-base*k); for(var i=0;i<k;i++) seq.push(first+base*i);
   var missingIdx=R(1,k-1), ans=seq[missingIdx];
   var shown=seq.map(function(v,i){return i===missingIdx?'?':v;});
-  var opts=numOpts(ans,3,0,Math.max.apply(null,seq)+5);
-  return {prompt:'Toca na figura intrusa!', speak:'Qual é o padrão? Que número falta?', visual:'<div class="row">'+shown.map(function(v){return '<span class="bigword" style="font-size:34px">'+v+'</span>';}).join('')+'</div>', opts:opts, ans:ans, ansText:'Falta o <b>'+ans+'</b>', ansSay:'Falta o '+W[ans]+'.', hint:'Aumenta de '+base+' em '+base+'.'};
+  var opts=numOpts(ans,3,0,10);
+  return {prompt:'Que número falta na sequência?', speak:'Qual é o padrão? Que número falta?', visual:'<div class="row">'+shown.map(function(v){return '<span class="bigword" style="font-size:34px">'+v+'</span>';}).join('')+'</div>', opts:opts, ans:ans, ansText:'Falta o <b>'+ans+'</b>', ansSay:'Falta o '+W[ans]+'.', hint:'Aumenta de '+base+' em '+base+'.'};
 };
 G[6]=function(){
   var nCat=R(3,4), toys=shuffle(TOYS).slice(0,nCat), cs=[]; for(var i=0;i<nCat;i++) cs.push(R(1,8));
   var mx=Math.max.apply(null,cs);
+  while(cs.filter(function(c){return c===mx;}).length>1){ cs=[]; for(var j=0;j<nCat;j++) cs.push(R(1,8)); mx=Math.max.apply(null,cs); }
   var h='<div><div style="font-size:14px;color:#8b93b8;margin-bottom:6px">Brincadeiras preferidas da turma</div><div class="plot" style="height:'+(mx*24+10)+'px">';
   cs.forEach(function(c){ h+='<div class="col">'; for(var i=0;i<c;i++) h+='<div class="dot"></div>'; h+='</div>'; });
   h+='</div><div class="plabels">'+toys.map(function(t){return '<span>'+t[0]+'</span>';}).join('')+'</div><div class="leg">● = 1 aluno</div></div>';
@@ -186,6 +187,7 @@ G[7]=function(){
   var hint='<div class="leg">Cada risco vale 1 · este símbolo vale 5: '+tallySVG(5)+'</div>';
   if(v===1||v===2){
     var cs=[]; for(var i=0;i<nCat;i++) cs.push(R(1,8));
+    while((function(){var most=Math.max.apply(null,cs), least=Math.min.apply(null,cs); return cs.filter(function(c){return c===most;}).length>1 || cs.filter(function(c){return c===least;}).length>1;})()){ cs=[]; for(var j=0;j<nCat;j++) cs.push(R(1,8)); }
     var t='<table class="tbl"><tr><th>Cor</th><th>Contagem</th></tr>';
     cols.forEach(function(c,i){ t+='<tr><td>'+c+'</td><td>'+tallySVG(cs[i])+'</td></tr>'; }); t+='</table>';
     if(v===1){ var idx=R(0,nCat-1), ans=cs[idx]; return {prompt:'Quantos há de '+cols[idx]+'?', speak:'Quantos quadrados desta cor há?', visual:t+hint, opts:numOpts(ans,3,0,10), ans:ans, ansText:'Há <b>'+ans+'</b>', ansSay:'Há '+W[ans]+'.'}; }
@@ -205,7 +207,7 @@ G[8]=function(){
   var good=R(1,9), gs=[good,10-good], others=[], tries=0;
   while(others.length<2 && tries<50){ tries++; var x=R(1,9), y=R(1,9); if(x+y!==10 && !others.some(function(o){return o[0]===x&&o[1]===y;})) others.push([x,y]); }
   var all=shuffle([gs].concat(others));
-  return {prompt:'Qual conta dá 10?', speak:'Qual destas contas dá dez?', visual:'', layout:'l-col', opts:all.map(function(p){return {html:'<span class="n" style="color:#39ff88">'+p[0]+' + '+p[1]+'</span>', ok:p[0]+p[1]===10};}), ansText:'A conta que dá 10 é a verde 💚', ansSay:'A conta que dá dez é a verde.'};
+  return {prompt:'Qual conta dá 10?', speak:'Qual destas contas dá dez?', visual:'', layout:'l-col', opts:all.map(function(p){return {html:'<span class="n" style="color:#39ff88">'+p[0]+' + '+p[1]+'</span>', ok:p[0]+p[1]===10};}), ansText:gs[0]+' + '+gs[1]+' = <b>10</b>', ansSay:W[gs[0]]+' mais '+W[gs[1]]+' é dez.'};
 };
 
 /* ---------- estado do jogo ---------- */
@@ -232,8 +234,7 @@ function renderMenu(){
 function genQ(){
   var lvl = S.lvl==='mix' ? R(1,8) : S.lvl;
   var q, tries=0;
-  do { q = G[lvl](); tries++; } while(S.used[q.sig] && tries<30);
-  if(S.used[q.sig]){ S.used={}; q=G[lvl](); }
+  do { q = G[lvl](); q.sig=JSON.stringify([lvl,q.prompt,q.visual]); tries++; } while(S.used[q.sig] && tries<30);
   S.used[q.sig]=1;
   return q;
 }

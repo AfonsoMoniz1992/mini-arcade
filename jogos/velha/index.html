@@ -7,8 +7,8 @@
 <title>❌ Jogo da Velha — Mini-Arcade</title>
 <link rel="stylesheet" href="../../css/style.css">
 <style>
-.ttt{display:grid;grid-template-columns:repeat(3,90px);grid-template-rows:repeat(3,90px);gap:8px;justify-content:center}
-.ttt button{font-size:44px;border-radius:16px;border:1px solid rgba(0,240,255,.3);background:var(--panel2);color:var(--txt);cursor:pointer;transition:background .12s}
+.ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;justify-content:center;width:100%;max-width:286px}
+.ttt button{width:100%;aspect-ratio:1;min-width:0;font-size:44px;border-radius:16px;border:1px solid rgba(0,240,255,.3);background:var(--panel2);color:var(--txt);cursor:pointer;transition:background .12s}
 .ttt button:hover:not(:disabled){background:rgba(0,240,255,.12)}
 .ttt button.x{color:var(--neon);text-shadow:0 0 12px var(--neon)}
 .ttt button.o{color:var(--pink);text-shadow:0 0 12px var(--pink)}
@@ -34,10 +34,10 @@
 (function(){
 'use strict';
 var MA=window.MA, $=MA.$;
-var board, over, wins={x:0,o:0,d:0};
+var board, over, waiting=false, cpuTimer=null, wins={x:0,o:0,d:0};
 var WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function build(){
-  board=Array(9).fill(''); over=false;
+  clearTimeout(cpuTimer); cpuTimer=null; waiting=false; board=Array(9).fill(''); over=false;
   var b=$('board'); b.innerHTML='';
   for(var i=0;i<9;i++){
     (function(i){
@@ -56,14 +56,15 @@ function winner(b){
   return null;
 }
 function play(i,btn){
-  if(over||board[i]) return;
+  if(over||waiting||board[i]) return;
   board[i]='x'; btn.textContent='❌'; btn.className='x'; btn.disabled=true; MA.SFX.click();
   var w=winner(board);
   if(w){ finish(w); return; }
-  setTimeout(cpuMove,350);
+  waiting=true; cpuTimer=setTimeout(cpuMove,350);
 }
 function cpuMove(){
   if(over) return;
+  waiting=false; cpuTimer=null;
   var b=board.slice(), i=bestMove(b);
   board[i]='o';
   var btns=$('board').children;
@@ -82,6 +83,8 @@ function finish(w){
   updateScore();
 }
 function bestMove(b){
+  var free=[]; for(var j=0;j<9;j++) if(!b[j]) free.push(j);
+  if(Math.random()<0.7) return free[Math.floor(Math.random()*free.length)];
   var best=-Infinity, move=-1;
   for(var i=0;i<9;i++){
     if(!b[i]){ b[i]='o'; var s=minimax(b,false); b[i]=''; if(s>best){ best=s; move=i; } }

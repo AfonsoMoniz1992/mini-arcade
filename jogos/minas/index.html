@@ -7,8 +7,8 @@
 <title>💣 Campo Minado — Mini-Arcade</title>
 <link rel="stylesheet" href="../../css/style.css">
 <style>
-.board{display:grid;grid-template-columns:repeat(10,34px);gap:3px;justify-content:center}
-.cell{width:34px;height:34px;border-radius:7px;background:var(--panel2);border:1px solid rgba(255,255,255,.12);
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;justify-content:center;width:100%;max-width:420px}
+.cell{width:100%;aspect-ratio:1;min-width:0;padding:0;border-radius:7px;background:var(--panel2);border:1px solid rgba(255,255,255,.12);
   font:800 15px var(--font);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none}
 .cell.open{background:rgba(0,240,255,.08);border-color:rgba(0,240,255,.3);cursor:default}
 .cell.mine{background:rgba(255,45,149,.25)}
@@ -26,8 +26,8 @@
   </div>
   <div class="stage">
     <div class="board" id="board"></div>
-    <div class="msg" id="msg">Clique numa célula para começar. Clique direito = 🚩 bandeira. O primeiro clique é sempre seguro!</div>
-    <p><button class="btn" id="startBtn">🔄 novo jogo</button></p>
+    <div class="msg" id="msg">Toca numa casa para abrir. Usa 🚩 para marcar minas. A primeira casa é segura!</div>
+    <p><button class="btn ghost" id="flagBtn" aria-pressed="false">🚩 Marcar: não</button> <button class="btn" id="startBtn">🔄 novo jogo</button></p>
   </div>
 </div>
 <script src="../../js/common.js"></script>
@@ -35,7 +35,7 @@
 (function(){
 'use strict';
 var MA=window.MA, $=MA.$;
-var N=10, MINES=10, cells=[], revealed=0, flags=0, started=false, over=false, timer=null, secs=0;
+var N=10, MINES=10, cells=[], revealed=0, flags=0, started=false, over=false, timer=null, secs=0, flagMode=false;
 var best=MA.gsave('minas').best;
 $('best').textContent = best? best+'s' : '–';
 function build(){
@@ -43,19 +43,19 @@ function build(){
   for(var i=0;i<N*N;i++){
     var c={mine:false,open:false,flag:false,n:0,el:document.createElement('button')};
     c.el.className='cell'; c.el.dataset.i=i;
-    c.el.addEventListener('click',function(){ open(+this.dataset.i); });
+    c.el.setAttribute('aria-label','Casa '+(i+1));
+    c.el.addEventListener('click',function(){ if(flagMode) toggleFlag(+this.dataset.i); else open(+this.dataset.i); });
     c.el.addEventListener('contextmenu',function(e){ e.preventDefault(); toggleFlag(+this.dataset.i); });
     cells.push(c); b.appendChild(c.el);
   }
 }
 function placeMines(safe){
-  var spots=[]; for(var i=0;i<N*N;i++) if(i!==safe && Math.abs(i%N-safe%N)<=1 && Math.abs(Math.floor(i/N)-Math.floor(safe/N))<=1) {} 
   // safe = first clicked + neighbours
   var banned={}; banned[safe]=1;
   var sx=safe%N, sy=Math.floor(safe/N);
   for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ var nx=sx+dx, ny=sy+dy; if(nx>=0&&nx<N&&ny>=0&&ny<N) banned[ny*N+nx]=1; }
   var avail=[]; for(var i=0;i<N*N;i++) if(!banned[i]) avail.push(i);
-  MA.shuffle(avail);
+  avail=MA.shuffle(avail);
   for(var k=0;k<MINES;k++) cells[avail[k]].mine=true;
   for(var i=0;i<N*N;i++){ var x=i%N,y=Math.floor(i/N),n=0;
     for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ var nx=x+dx,ny=y+dy; if(nx>=0&&nx<N&&ny>=0&&ny<N&&cells[ny*N+nx].mine)n++; }
@@ -70,7 +70,7 @@ function open(i){
   if(c.mine){
     over=true; clearInterval(timer); MA.SFX.lose();
     cells.forEach(function(x){ if(x.mine){ x.el.classList.add('mine'); x.el.textContent='💣'; } });
-    $('msg').className='msg lose'; $('msg').textContent='💥 BOOM! Clicaste numa mina. 🔄 novo jogo';
+    $('msg').className='msg lose'; $('msg').textContent='😊 Encontraste uma mina! Tenta outra vez. 🔄';
     return;
   }
   MA.SFX.click();
@@ -95,13 +95,14 @@ function checkWin(){
   if(revealed===N*N-MINES){
     over=true; clearInterval(timer); MA.SFX.win(); MA.confetti(100);
     $('msg').className='msg win'; $('msg').textContent='🎉 LIMPO em '+secs+'s! 🔄 novo jogo';
-    if(!best||secs<best){ MA.record('minas', secs, secs<=30?3:(secs<=60?2:1)); $('best').textContent=secs+'s'; }
+    if(!best||secs<best){ best=secs; var saved=MA.gsave('minas'); saved.best=secs; saved.stars=Math.max(saved.stars||0,secs<=30?3:(secs<=60?2:1)); MA.persist(); $('best').textContent=secs+'s'; }
   }
 }
+$('flagBtn').addEventListener('click',function(){ flagMode=!flagMode; this.setAttribute('aria-pressed',String(flagMode)); this.textContent=flagMode?'🚩 Marcar: sim':'🚩 Marcar: não'; });
 $('startBtn').addEventListener('click',function(){
   clearInterval(timer); timer=null; started=false; over=false; revealed=0; flags=0; secs=0;
   $('time').textContent=0; $('minesLeft').textContent=MINES;
-  $('msg').className='msg'; $('msg').textContent='Clique numa célula para começar!';
+  $('msg').className='msg'; $('msg').textContent='Toca numa casa para abrir. Usa 🚩 para marcar minas!';
   MA.SFX.click(); build();
 });
 build();

@@ -7,12 +7,13 @@
 <title>🃏 Memória — Mini-Arcade</title>
 <link rel="stylesheet" href="../../css/style.css">
 <style>
-.mgrid{display:grid;grid-template-columns:repeat(4,72px);gap:10px;justify-content:center}
-.mcard{width:72px;height:72px;border-radius:14px;border:1px solid rgba(0,240,255,.35);background:var(--panel2);
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;justify-content:center;width:100%;max-width:318px}
+.mcard{width:100%;aspect-ratio:1;min-width:0;padding:0;border-radius:14px;border:1px solid rgba(0,240,255,.35);background:var(--panel2);
   font-size:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s;user-select:none}
 .mcard.flip{background:rgba(0,240,255,.12);transform:rotateY(180deg)}
 .mcard .face{display:none;transform:rotateY(180deg)}
 .mcard.flip .face{display:block}
+.mcard.flip .back{display:none}
 .mcard .back{color:var(--neon);text-shadow:0 0 10px var(--neon)}
 .mcard.done{background:rgba(57,255,136,.2);border-color:var(--green);cursor:default}
 </style>
@@ -36,10 +37,11 @@
 'use strict';
 var MA=window.MA, $=MA.$;
 var EMOJIS=['🍕','🚀','🐱','🎸','🌵','🍩','🐙','⚽'];
-var first=null, lock=false, moves=0, pairs=0;
+var first=null, lock=false, moves=0, pairs=0, flipTimer=null;
 var best=MA.gsave('memoria').best;
 $('best').textContent = best? best+' jogadas' : '–';
 function build(){
+  clearTimeout(flipTimer); flipTimer=null;
   var deck=MA.shuffle(EMOJIS.concat(EMOJIS));
   var g=$('grid'); g.innerHTML='';
   first=null; lock=false; moves=0; pairs=0;
@@ -64,12 +66,12 @@ function flip(c){
     if(pairs===8){
       MA.SFX.win(); MA.confetti(80);
       $('msg').className='msg win'; $('msg').textContent='🎉 Todos os pares em '+moves+' jogadas!';
-      if(!best||moves<best){ MA.record('memoria',moves,moves<=12?3:(moves<=18?2:1)); $('best').textContent=moves+' jogadas'; }
+      if(!best||moves<best){ best=moves; var saved=MA.gsave('memoria'); saved.best=moves; saved.stars=Math.max(saved.stars||0,moves<=12?3:(moves<=18?2:1)); MA.persist(); $('best').textContent=moves+' jogadas'; }
     }
   } else {
     lock=true; var a=first, b=c; first=null;
     MA.SFX.no();
-    setTimeout(function(){ a.classList.remove('flip'); b.classList.remove('flip'); lock=false; },700);
+    flipTimer=setTimeout(function(){ a.classList.remove('flip'); b.classList.remove('flip'); lock=false; },1100);
   }
 }
 $('startBtn').addEventListener('click',function(){ MA.SFX.click(); build(); });

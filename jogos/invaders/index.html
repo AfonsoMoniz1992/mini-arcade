@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b0f1a">
 <title>👾 Space Invaders — Mini-Arcade</title>
 <link rel="stylesheet" href="../../css/style.css">
+<style>.touch-controls{display:flex;gap:8px;justify-content:center;touch-action:none}.touch-controls .btn{min-height:48px;padding:10px 14px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -16,7 +17,7 @@
   </div>
   <div class="stage">
     <canvas id="cv" width="420" height="420"></canvas>
-    <div class="msg" id="msg">Setas ←→ para mover, espaço para disparar. ▶️ para começar!</div>
+    <div class="msg" id="msg">Setas ←→ para mover, espaço para disparar. No telemóvel, usa os botões!</div>
     <p><button class="btn" id="startBtn">▶️ começar</button></p>
   </div>
 </div>
@@ -28,10 +29,10 @@ var MA=window.MA, $=MA.$;
 var cv=$('cv'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
 var ship={x:W/2-15,w:30,y:H-30,h:14};
 var bullets=[], ebullets=[], invaders=[], score=0, lives=3, best=MA.gsave('invaders').best;
-var dir=1, invSpeed=0.6, dropPending=false, running=false, raf=null, keys={};
+var dir=1, invSpeed=0.3, dropPending=false, running=false, raf=null, keys={};
 $('best').textContent=best;
 function buildInvaders(){ invaders=[]; for(var r=0;r<4;r++) for(var c=0;c<8;c++) invaders.push({x:30+c*46,y:40+r*34,w:30,h:22,alive:true,row:r}); }
-function reset(){ ship.x=W/2-15; bullets=[]; ebullets=[]; buildInvaders(); score=0; lives=3; dir=1; invSpeed=0.6; $('score').textContent=0; $('lives').textContent=3; }
+function reset(){ keys={}; ship.x=W/2-15; bullets=[]; ebullets=[]; buildInvaders(); score=0; lives=3; dir=1; invSpeed=0.3; $('score').textContent=0; $('lives').textContent=3; }
 function drawInvader(inv){
   ctx.fillStyle=['#ff2d95','#ff9f1c','#a06bff','#00f0ff'][inv.row%4];
   ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=8;
@@ -60,7 +61,7 @@ function loop(){
   if(maxX>W-5||minX<5){ dir*=-1; invaders.forEach(function(i){ i.y+=16; }); }
   invaders.forEach(function(i){ if(i.alive) i.x+=dir*invSpeed; });
   bullets.forEach(function(b){ b.y-=7; });
-  ebullets.forEach(function(b){ b.y+=4; });
+  ebullets.forEach(function(b){ b.y+=2.5; });
   bullets=bullets.filter(function(b){return b.y>-10;});
   ebullets=ebullets.filter(function(b){return b.y<H+10;});
   bullets.forEach(function(b){
@@ -69,33 +70,41 @@ function loop(){
     });
   });
   ebullets.forEach(function(b){
-    if(b.x>ship.x&&b.x<ship.x+ship.w&&b.y>ship.y-8&&b.y<ship.y+ship.h){ lives--; $('lives').textContent=lives; MA.SFX.no(); if(lives<=0){ gameOver(); return; } }
+    if(running && b.x>ship.x&&b.x<ship.x+ship.w&&b.y>ship.y-8&&b.y<ship.y+ship.h){ b.y=H+100; lives--; $('lives').textContent=lives; MA.SFX.no(); if(lives<=0){ gameOver(); return; } }
   });
+  if(!running) return;
+  alive=invaders.filter(function(i){return i.alive;});
   if(alive.length && alive.some(function(i){return i.y+i.h>=ship.y-8;})){ gameOver(); return; }
   if(alive.length===0){ win(); return; }
-  if(Math.random()<0.02 && alive.length){ var sh=alive[Math.floor(Math.random()*alive.length)]; ebullets.push({x:sh.x+sh.w/2,y:sh.y+sh.h}); }
+  if(Math.random()<0.008 && alive.length){ var sh=alive[Math.floor(Math.random()*alive.length)]; ebullets.push({x:sh.x+sh.w/2,y:sh.y+sh.h}); }
   draw();
   raf=requestAnimationFrame(loop);
 }
 function fire(){ if(bullets.length<3) bullets.push({x:ship.x+ship.w/2,y:ship.y-8}); MA.tone(700,.06,'square',.07); }
 function gameOver(){ running=false; cancelAnimationFrame(raf); MA.SFX.lose();
   if(score>best){ best=score; MA.record('invaders',score,score>=200?3:(score>=100?2:(score>=30?1:0))); $('best').textContent=best; }
-  $('msg').className='msg lose'; $('msg').textContent='💥 Fim! '+score+' pts — ▶️ outra vez'; }
+  $('msg').className='msg lose'; $('msg').textContent='😊 Boa tentativa! '+score+' pts — ▶️ outra vez'; }
 function win(){ running=false; cancelAnimationFrame(raf); MA.SFX.win(); MA.confetti(100);
   if(score>best){ best=score; MA.record('invaders',score,3); $('best').textContent=best; }
-  $('msg').className='msg win'; $('msg').textContent='🎉 Eliminados! '+score+' pts — ▶️ outra vez'; }
+  $('msg').className='msg win'; $('msg').textContent='🎉 Conseguiste! '+score+' pts — ▶️ outra vez'; }
 function start(){ reset(); running=true; $('msg').className='msg'; $('msg').textContent='Vai! 👾'; MA.SFX.click(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
 document.addEventListener('keydown',function(e){
-  if(e.key==='ArrowLeft')keys.left=true; if(e.key==='ArrowRight')keys.right=true;
+  if(e.key==='ArrowLeft'){keys.left=true;e.preventDefault();} if(e.key==='ArrowRight'){keys.right=true;e.preventDefault();}
   if(e.key===' '){ if(running) fire(); else start(); e.preventDefault(); }
   if(e.key==='ArrowUp'||e.key==='ArrowDown') e.preventDefault();
 });
 document.addEventListener('keyup',function(e){ if(e.key==='ArrowLeft')keys.left=false; if(e.key==='ArrowRight')keys.right=false; });
 $('startBtn').addEventListener('click',start);
-document.querySelector('.stage').appendChild(MA.makeDpad(function(d){
-  if(d==='l')ship.x=Math.max(0,ship.x-14); else if(d==='r')ship.x=Math.min(W-ship.w,ship.x+14);
-  else if(d==='u'||d==='c'){ if(running)fire(); else start(); }
-}));
+var controls=document.createElement('div'); controls.className='touch-controls';
+[['⬅️','left'],['✨ Disparar','fire'],['➡️','right']].forEach(function(item){
+  var btn=document.createElement('button'); btn.className='btn'; btn.textContent=item[0]; btn.setAttribute('aria-label',item[1]==='left'?'Esquerda':item[1]==='right'?'Direita':'Disparar');
+  function down(e){ e.preventDefault(); if(item[1]==='fire'){if(running)fire();else start();} else keys[item[1]]=true; }
+  function up(e){ e.preventDefault(); if(item[1]!=='fire') keys[item[1]]=false; }
+  btn.addEventListener('pointerdown',function(e){btn.setPointerCapture(e.pointerId);down(e);});
+  btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up); btn.addEventListener('lostpointercapture',up);
+  controls.appendChild(btn);
+});
+document.querySelector('.stage').appendChild(controls);
 reset(); draw();
 })();
 </script>
