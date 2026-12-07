@@ -50,6 +50,15 @@ mini-arcade/
 └── README.md
 ```
 
+## 🧪 Testes
+
+Sem dependências — basta Node.js:
+
+```bash
+node tests/games-regression.js
+node tests/math-matquiz.test.js
+```
+
 ## 📜 Licença
 
 MIT — livre para usar, modificar e partilhar.
