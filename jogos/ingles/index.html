@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🇬🇧 Inglês (extra) — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- MENU -->
+  <div id="menu">
+    <header class="top"><h1>🇬🇧 ENGLISH</h1><p>Vocabulário em inglês · atividade extra, fora do programa oficial do 1.º ano</p></header>
+    <div class="hud"><span class="pill">⭐ <span id="totStars">0</span></span><span class="pill">🏆 <span id="totBest">0</span></span></div>
+    <div class="grid" id="grid"></div>
+    <p style="text-align:center;margin-top:18px"><a class="btn ghost" href="../../index.html">⬅️ voltar à arcade</a></p>
+  </div>
+  <!-- JOGO -->
+  <div id="game" style="display:none">
+    <div class="game-head">
+      <a class="btn ghost" href="../../index.html" id="quitBtn">⬅️ sair</a>
+      <h2 id="lvTitle">Tema</h2>
+      <div class="hudline"><span>Pergunta <b id="qNum">1/8</b></span><span>⭐ <b id="qStars">0</b></span><span>🔥 <b id="streak">0</b></span></div>
+    </div>
+    <div class="stage">
+      <div class="q-visual" id="qVisual"></div>
+      <div class="q-prompt" id="qPrompt"></div>
+      <a class="btn ghost" href="#" id="repeatBtn">🔊 ouvir outra vez</a>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+      <div class="msg" id="feedback"></div>
+    </div>
+  </div>
+  <!-- FIM -->
+  <div id="end" class="end" style="display:none">
+    <div class="big" id="endIc">🏆</div>
+    <h2 id="endTitle">Fim!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endText"></p>
+    <p><a class="btn" href="#" id="againBtn">🔁 jogar outra vez</a>
+       <a class="btn ghost" href="#" id="menuBtn">🏠 menu</a></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script src="../../js/quiz.js"></script>
+<script>
+(function(){
+'use strict';
+var MA = window.MA, R = MA.R, pick = MA.pick;
+var choices = QUIZ.choices;
+function big(e, px){ return '<div class="bigword" style="font-size:'+(px||96)+'px">'+e+'</div>'; }
+function label(x){ return '<span class="n">'+x+'</span>'; }
+
+/* Vocabulário extra: [português, inglês, emoji]. Não faz parte das Aprendizagens Essenciais do 1.º ano
+   (o inglês começa no 3.º ano), por isso é apresentado como atividade opcional. */
+function makeGen(list){
+  return function(){
+    var it = pick(list), pt = it[0], en = it[1], em = it[2];
+    var others = list.filter(function(x){ return x !== it; });
+    if (R(1,2) === 1) return {
+      prompt:'Como se diz «'+pt+'» em inglês?', speak:'Como se diz '+pt+' em inglês?', visual:big(em),
+      opts:choices(en, others.map(function(x){ return x[1]; }), label),
+      ansText:pt+' = <b>'+en+'</b>', ansSay:en, ansLang:'en-GB'
+    };
+    return {
+      prompt:'O que quer dizer «'+en+'»?', speak:en, speakLang:'en-GB', visual:'<div class="bigword" style="font-size:56px">'+en+'</div>',
+      opts:choices(pt, others.map(function(x){ return x[0]; }), label),
+      ansText:en+' = <b>'+pt+'</b>', ansSay:pt+'.', ansLang:'pt-PT',
+      hint:'Ouve a palavra em inglês e pensa no que já conheces.'
+    };
+  };
+}
+
+var CORES = [['vermelho','red','🟥'],['azul','blue','🟦'],['verde','green','🟩'],['amarelo','yellow','🟨'],['preto','black','⬛'],['branco','white','⬜']];
+var ANIMAIS = [['gato','cat','🐱'],['cão','dog','🐶'],['peixe','fish','🐟'],['pássaro','bird','🐦'],['vaca','cow','🐮'],['cavalo','horse','🐴']];
+var NUMEROS = [['um','one','1️⃣'],['dois','two','2️⃣'],['três','three','3️⃣'],['quatro','four','4️⃣'],['cinco','five','5️⃣'],['seis','six','6️⃣']];
+var FAMILIA = [['mãe','mother','👩'],['pai','father','👨'],['irmã','sister','👧'],['irmão','brother','👦'],['avó','grandmother','👵'],['avô','grandfather','👴']];
+var COMIDA = [['maçã','apple','🍎'],['banana','banana','🍌'],['laranja','orange','🍊'],['uva','grape','🍇'],['pão','bread','🍞'],['leite','milk','🥛']];
+var SAUDACOES = [['olá','hello','👋'],['adeus','goodbye','👋'],['obrigado','thank you','🙏'],['sim','yes','✅'],['não','no','❌'],['por favor','please','🙏']];
+
+QUIZ({
+  key:'ingles',
+  lang:'pt-PT',
+  levels:[
+    {id:'cores',     ic:'🎨', nm:'Cores',      big:'Cores em inglês',         col:'#ff2d95', gen:makeGen(CORES)},
+    {id:'animais',   ic:'🐶', nm:'Animais',    big:'Animais em inglês',       col:'#ff9f1c', gen:makeGen(ANIMAIS)},
+    {id:'numeros',   ic:'🔢', nm:'Números',    big:'Números de 1 a 6',        col:'#00f0ff', gen:makeGen(NUMEROS)},
+    {id:'familia',   ic:'👪', nm:'Família',    big:'A família em inglês',     col:'#39ff88', gen:makeGen(FAMILIA)},
+    {id:'comida',    ic:'🍎', nm:'Comida',     big:'Frutas e comida',         col:'#a06bff', gen:makeGen(COMIDA)},
+    {id:'saudacoes', ic:'👋', nm:'Cumprimentos', big:'Olá, obrigado, sim e não', col:'#ffe600', gen:makeGen(SAUDACOES)}
+  ]
+});
+})();
+</script>
+</body>
+</html>

@@ -38,12 +38,26 @@
   };
 
   /* ---------- voz ---------- */
-  function say(text) {
+  /* Escolhe uma voz instalada: primeiro a variante exata (ex.: pt-PT), depois qualquer da mesma língua. */
+  function pickVoice(lang) {
+    var voices = speechSynthesis.getVoices() || [];
+    var want = lang.toLowerCase().replace('_', '-');
+    var exact = null, same = null;
+    voices.forEach(function (v) {
+      var l = (v.lang || '').toLowerCase().replace('_', '-');
+      if (!exact && l === want) exact = v;
+      if (!same && l.split('-')[0] === want.split('-')[0]) same = v;
+    });
+    return exact || same || null;
+  }
+  function say(text, lang) {
     if (!save.voz || !('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'pt-PT'; u.rate = 0.95;
+      u.lang = lang || 'pt-PT'; u.rate = 0.95;
+      var v = pickVoice(u.lang);
+      if (v) u.voice = v;
       speechSynthesis.speak(u);
     } catch (e) {}
   }

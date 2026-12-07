@@ -21,6 +21,9 @@ Inspirado no estilo do jogo educativo de Matemática 1.º ano do [`r-amado/coleg
 | 💣 Campo Minado | 10×10, primeiro clique sempre seguro |
 | 🃏 Memória | Encontra os pares |
 | ❌⭕ Jogo da Velha | Contra o computador (minimax — imbatível!) |
+| 🌍 Estudo do Meio 1.º ano | Tempo, casa e escola, materiais, família e sol/lua (temas do programa oficial) |
+| 📚 Português 1.º ano | Letras, sílabas, rimas, leitura de palavras, plural e nomes próprios |
+| 🇬🇧 Inglês (extra) | Cores, animais, números, família, comida e cumprimentos. Atividade opcional: o inglês começa no 3.º ano |
 
 ## ✨ Funcionalidades
 
@@ -28,7 +31,7 @@ Inspirado no estilo do jogo educativo de Matemática 1.º ano do [`r-amado/coleg
 - 🔊 Sons procedurais (Web Audio API) com botão de mudo
 - 📱 Controlos táteis (D-pad) em ecrãs de toque
 - ⭐ Estrelas, melhor pontuação e autocolantes por jogo (guardado em `localStorage`)
-- 🗣️ Opção de voz (speechSynthesis) no quiz de matemática
+- 🗣️ Voz (speechSynthesis) nos quizzes: escolhe automaticamente uma voz **pt-PT** instalada (ou en-GB nas respostas de inglês). No macOS, a voz Joana vem instalada; noutros sistemas pode ser preciso instalar a voz "Português (Portugal)"
 - 🎉 Ecrã de fim com confetti e resumo
 
 ## 📁 Estrutura
@@ -38,8 +41,12 @@ mini-arcade/
 ├── index.html        # menu principal (arcade hub)
 ├── css/style.css     # tema neon partilhado
 ├── js/common.js      # utilidades: som, save, estrelas, confetti, voz
+├── js/quiz.js        # motor partilhado dos quizzes (Estudo do Meio, Português, Inglês)
 ├── jogos/
 │   ├── matquiz/      # quiz matemática 1.º ano (estilo r-amado/colegio, flavour arcade)
+│   ├── estudo-do-meio/ # quiz estudo do meio 1.º ano
+│   ├── portugues/    # quiz português 1.º ano
+│   ├── ingles/       # quiz de inglês (extra)
 │   ├── snake/
 │   ├── breakout/
 │   ├── pong/
@@ -47,6 +54,7 @@ mini-arcade/
 │   ├── minas/
 │   ├── memoria/
 │   └── velha/
+├── tests/            # testes em Node.js (sem dependências)
 └── README.md
 ```
 
@@ -57,6 +65,7 @@ Sem dependências — basta Node.js:
 ```bash
 node tests/games-regression.js
 node tests/math-matquiz.test.js
+node tests/new-games.test.js
 ```
 
 ## 📜 Licença

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>🌍 Estudo do Meio 1.º ano — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- MENU -->
+  <div id="menu">
+    <header class="top"><h1>🌍 ESTUDO DO MEIO</h1><p>1.º ano · estilo arcade · 8 perguntas por tema</p></header>
+    <div class="hud"><span class="pill">⭐ <span id="totStars">0</span></span><span class="pill">🏆 <span id="totBest">0</span></span></div>
+    <div class="grid" id="grid"></div>
+    <p style="text-align:center;margin-top:18px"><a class="btn ghost" href="../../index.html">⬅️ voltar à arcade</a></p>
+  </div>
+  <!-- JOGO -->
+  <div id="game" style="display:none">
+    <div class="game-head">
+      <a class="btn ghost" href="../../index.html" id="quitBtn">⬅️ sair</a>
+      <h2 id="lvTitle">Tema</h2>
+      <div class="hudline"><span>Pergunta <b id="qNum">1/8</b></span><span>⭐ <b id="qStars">0</b></span><span>🔥 <b id="streak">0</b></span></div>
+    </div>
+    <div class="stage">
+      <div class="q-visual" id="qVisual"></div>
+      <div class="q-prompt" id="qPrompt"></div>
+      <a class="btn ghost" href="#" id="repeatBtn">🔊 ouvir outra vez</a>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+      <div class="msg" id="feedback"></div>
+    </div>
+  </div>
+  <!-- FIM -->
+  <div id="end" class="end" style="display:none">
+    <div class="big" id="endIc">🏆</div>
+    <h2 id="endTitle">Fim!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endText"></p>
+    <p><a class="btn" href="#" id="againBtn">🔁 jogar outra vez</a>
+       <a class="btn ghost" href="#" id="menuBtn">🏠 menu</a></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script src="../../js/quiz.js"></script>
+<script>
+(function(){
+'use strict';
+var MA = window.MA, R = MA.R, pick = MA.pick;
+var choices = QUIZ.choices;
+function big(e, px){ return '<div class="bigword" style="font-size:'+(px||96)+'px">'+e+'</div>'; }
+function label(x){ return '<span class="n">'+x+'</span>'; }
+
+/* Conteúdos do Estudo do Meio do 1.º ano (Aprendizagens Essenciais, DGE): tempo atmosférico,
+   espaços de vivência, materiais e objetos, história familiar e fenómenos naturais. */
+var WEATHER = [
+  {e:'☀️', nome:'Sol',     frase:'Está sol.',            obj:{e:'🕶️', n:'óculos de sol'}},
+  {e:'🌧️', nome:'Chuva',   frase:'Está a chover.',       obj:{e:'☂️', n:'guarda-chuva'}},
+  {e:'❄️', nome:'Neve',    frase:'Está frio e a nevar.', obj:{e:'🧣', n:'cachecol'}},
+  {e:'💨', nome:'Vento',   frase:'Está vento.',          obj:{e:'🪁', n:'papagaio de papel'}},
+  {e:'☁️', nome:'Nublado', frase:'Está nublado.',        obj:{e:'🧥', n:'casaco'}}
+];
+var PLACES = [
+  {e:'🛏️', q:'Onde dormes à noite?', a:'No quarto'},
+  {e:'🛁', q:'Onde tomas banho?', a:'Na casa de banho'},
+  {e:'🏫', q:'Onde aprendes a ler e a escrever?', a:'Na escola'},
+  {e:'🍳', q:'Onde se faz a comida?', a:'Na cozinha'},
+  {e:'🛝', q:'Onde podes brincar ao ar livre?', a:'No parque'}
+];
+var MATS = [
+  {e:'🪑', x:'a cadeira', m:'madeira'},
+  {e:'🥛', x:'o copo', m:'vidro'},
+  {e:'🥄', x:'a colher', m:'metal'},
+  {e:'📄', x:'a folha', m:'papel'},
+  {e:'🧦', x:'as meias', m:'tecido'},
+  {e:'🪣', x:'o balde', m:'plástico'}
+];
+var FAM = [
+  {e:'👵', a:'A avó', q:'Quem é a mãe da tua mãe?'},
+  {e:'👴', a:'O avô', q:'Quem é o pai do teu pai?'},
+  {e:'👨', a:'O tio', q:'Quem é o irmão da tua mãe?'},
+  {e:'👩', a:'A tia', q:'Quem é a irmã do teu pai?'}
+];
+var FAM_ALL = FAM.map(function(f){ return f.a; }).concat(['O primo', 'A prima']);
+var SKY = [
+  {e:'☀️', q:'Que astro nos dá luz e calor de dia?', a:'O sol'},
+  {e:'🌙', q:'Que astro muda de forma e brilha à noite?', a:'A lua'}
+];
+var SKY_ALL = ['O sol', 'A lua', 'As estrelas', 'A chuva'];
+
+function genTempo(){
+  var w = pick(WEATHER);
+  if (R(1,2) === 1) return {
+    prompt:'Como está o tempo hoje?', speak:'Como está o tempo hoje?', visual:big(w.e),
+    opts:choices(w, WEATHER, function(x){ return label(x.e+' '+x.nome); }),
+    ansText:'<b>'+w.frase+'</b>', ansSay:w.frase
+  };
+  return {
+    prompt:'O que levas quando está assim?', speak:'Quando está assim, o que levas?', visual:big(w.e),
+    opts:choices(w.obj, WEATHER.map(function(x){ return x.obj; }), function(x){ return label(x.e+' '+x.n); }),
+    ansText:'Levas <b>'+w.obj.n+'</b>', ansSay:'Levas '+w.obj.n+'.',
+    hint:'Pensa no que precisas para não ficar molhado ou com frio.'
+  };
+}
+function genEspacos(){
+  var p = pick(PLACES);
+  return {
+    prompt:p.q, speak:p.q, visual:big(p.e),
+    opts:choices(p.a, PLACES.map(function(x){ return x.a; }), label),
+    ansText:'<b>'+p.a+'</b>', ansSay:p.a+'.'
+  };
+}
+function genMateriais(){
+  var o = pick(MATS);
+  return {
+    prompt:'De que material é '+o.x+'?', speak:'De que material é '+o.x+'?', visual:big(o.e),
+    opts:choices(o.m, MATS.map(function(x){ return x.m; }), label),
+    ansText:o.x.charAt(0).toUpperCase()+o.x.slice(1)+' é de <b>'+o.m+'</b>', ansSay:o.x+' é de '+o.m+'.',
+    hint:'Pensa se é duro, macio, frágil ou se é fresco ao toque.'
+  };
+}
+function genFamilia(){
+  var f = pick(FAM);
+  return {
+    prompt:f.q, speak:f.q,
+    visual:'<div class="eq">👵 avó · 👴 avô · 👩 mãe · 👨 pai · 🧒 tu</div>',
+    opts:choices(f.a, FAM_ALL, label),
+    ansText:'<b>'+f.a+'</b>', ansSay:f.a+'.'
+  };
+}
+function genCeu(){
+  var s = pick(SKY);
+  return {
+    prompt:s.q, speak:s.q, visual:big(s.e),
+    opts:choices(s.a, SKY_ALL, label),
+    ansText:'<b>'+s.a+'</b>', ansSay:s.a+'.'
+  };
+}
+
+QUIZ({
+  key:'estudo',
+  lang:'pt-PT',
+  levels:[
+    {id:'tempo',     ic:'🌦️', nm:'Tempo',           big:'Como está o tempo e o que levar', col:'#39ff88', gen:genTempo},
+    {id:'espacos',   ic:'🏫', nm:'Casa e escola',   big:'Onde fazemos cada coisa',        col:'#ff9f1c', gen:genEspacos},
+    {id:'materiais', ic:'🪑', nm:'Materiais',       big:'De que é feito cada objeto',     col:'#00f0ff', gen:genMateriais},
+    {id:'familia',   ic:'👪', nm:'A minha família', big:'Quem é quem na família',         col:'#ff2d95', gen:genFamilia},
+    {id:'ceu',       ic:'🌙', nm:'Sol e lua',       big:'O céu de dia e de noite',        col:'#a06bff', gen:genCeu}
+  ]
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>📚 Português 1.º ano — Mini-Arcade</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- MENU -->
+  <div id="menu">
+    <header class="top"><h1>📚 PORTUGUÊS</h1><p>1.º ano · estilo arcade · 8 perguntas por tema</p></header>
+    <div class="hud"><span class="pill">⭐ <span id="totStars">0</span></span><span class="pill">🏆 <span id="totBest">0</span></span></div>
+    <div class="grid" id="grid"></div>
+    <p style="text-align:center;margin-top:18px"><a class="btn ghost" href="../../index.html">⬅️ voltar à arcade</a></p>
+  </div>
+  <!-- JOGO -->
+  <div id="game" style="display:none">
+    <div class="game-head">
+      <a class="btn ghost" href="../../index.html" id="quitBtn">⬅️ sair</a>
+      <h2 id="lvTitle">Tema</h2>
+      <div class="hudline"><span>Pergunta <b id="qNum">1/8</b></span><span>⭐ <b id="qStars">0</b></span><span>🔥 <b id="streak">0</b></span></div>
+    </div>
+    <div class="stage">
+      <div class="q-visual" id="qVisual"></div>
+      <div class="q-prompt" id="qPrompt"></div>
+      <a class="btn ghost" href="#" id="repeatBtn">🔊 ouvir outra vez</a>
+      <div class="opts" id="opts"></div>
+      <div class="tip" id="tip"></div>
+      <div class="msg" id="feedback"></div>
+    </div>
+  </div>
+  <!-- FIM -->
+  <div id="end" class="end" style="display:none">
+    <div class="big" id="endIc">🏆</div>
+    <h2 id="endTitle">Fim!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endText"></p>
+    <p><a class="btn" href="#" id="againBtn">🔁 jogar outra vez</a>
+       <a class="btn ghost" href="#" id="menuBtn">🏠 menu</a></p>
+  </div>
+</div>
+<script src="../../js/common.js"></script>
+<script src="../../js/quiz.js"></script>
+<script>
+(function(){
+'use strict';
+var MA = window.MA, R = MA.R, pick = MA.pick, shuffle = MA.shuffle;
+var choices = QUIZ.choices;
+function big(e, px){ return '<div class="bigword" style="font-size:'+(px||96)+'px">'+e+'</div>'; }
+function label(x){ return '<span class="n">'+x+'</span>'; }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* Conteúdos de Português do 1.º ano (Aprendizagens Essenciais, DGE): alfabeto, consciência
+   fonológica, sílabas, rimas, leitura de palavras e frases, flexão de número do nome e nomes próprios. */
+var WORDS = [
+  {e:'🐱', p:'gato'}, {e:'🏠', p:'casa'}, {e:'⚽', p:'bola'}, {e:'☀️', p:'sol'}, {e:'🐟', p:'peixe'},
+  {e:'🍎', p:'maçã'}, {e:'🐸', p:'sapo'}, {e:'🚗', p:'carro'}, {e:'🦆', p:'pato'}, {e:'🍇', p:'uvas'},
+  {e:'🐮', p:'vaca'}, {e:'🦋', p:'borboleta'}, {e:'🎈', p:'balão'}, {e:'🧸', p:'urso'}, {e:'🐭', p:'rato'},
+  {e:'🌙', p:'lua'}, {e:'🦜', p:'papagaio'}
+];
+var SYL = [
+  {e:'🐱', p:'gato', n:2}, {e:'🏠', p:'casa', n:2}, {e:'☀️', p:'sol', n:1}, {e:'🐸', p:'sapo', n:2},
+  {e:'🐘', p:'elefante', n:4}, {e:'🦒', p:'girafa', n:3}, {e:'🐞', p:'joaninha', n:4},
+  {e:'🐢', p:'tartaruga', n:4}, {e:'🐝', p:'abelha', n:3}, {e:'🦋', p:'borboleta', n:4},
+  {e:'🐴', p:'cavalo', n:3}, {e:'🐶', p:'cão', n:1}, {e:'🦆', p:'pato', n:2}
+];
+var NUMF = ['', 'uma', 'duas', 'três', 'quatro', 'cinco'];
+var RIMAS = [
+  [{w:'gato', e:'🐱'}, {w:'pato', e:'🦆'}],
+  [{w:'bola', e:'⚽'}, {w:'cola', e:'🧴'}],
+  [{w:'mão', e:'✋'}, {w:'pão', e:'🍞'}],
+  [{w:'lua', e:'🌙'}, {w:'rua', e:'🛣️'}],
+  [{w:'flor', e:'🌸'}, {w:'cor', e:'🎨'}]
+];
+var NAO_RIMAS = [{w:'casa', e:'🏠'}, {w:'sol', e:'☀️'}, {w:'rato', e:'🐭'}, {w:'peixe', e:'🐟'}, {w:'carro', e:'🚗'}, {w:'livro', e:'📖'}];
+var PLURAIS = [
+  {s:'gato', p:'gatos', art:'um', e:'🐱', w:['gatas', 'gatoes']},
+  {s:'flor', p:'flores', art:'uma', e:'🌸', w:['flors', 'florais']},
+  {s:'casa', p:'casas', art:'uma', e:'🏠', w:['casaes', 'casoes']},
+  {s:'cão', p:'cães', art:'um', e:'🐶', w:['cãos', 'cãoes']},
+  {s:'mão', p:'mãos', art:'uma', e:'✋', w:['mães', 'maos']},
+  {s:'pão', p:'pães', art:'um', e:'🍞', w:['pãos', 'pãoes']}
+];
+var PROPRIOS = ['Maria', 'Lisboa', 'Portugal', 'Tejo', 'Sintra', 'Joana'];
+var COMUNS = ['menina', 'cidade', 'país', 'rio', 'casa', 'cão'];
+var LETRAS = 'ABCDEFGHIJLMNOPRSTUVZ'.split('');
+
+function genLetras(){
+  var w = pick(WORDS), L = w.p.charAt(0).toUpperCase();
+  var wrongs = shuffle(LETRAS.filter(function(x){ return x !== L; })).slice(0, 3);
+  return {
+    prompt:'Com que letra começa a palavra?', speak:'Com que letra começa a palavra '+w.p+'?', visual:big(w.e),
+    opts:choices(L, wrongs, label),
+    ansText:'<b>'+w.p+'</b> começa com <b>'+L+'</b>', ansSay:w.p+' começa com '+L+'.'
+  };
+}
+function genSilabas(){
+  var s = pick(SYL), n = s.n;
+  var wrongs = shuffle([1, 2, 3, 4, 5].filter(function(x){ return x !== n; }));
+  return {
+    prompt:'Quantas sílabas tem a palavra '+s.p+'?', speak:'Quantas sílabas tem a palavra '+s.p+'?', visual:big(s.e),
+    opts:choices(n, wrongs, label),
+    ansText:'<b>'+s.p+'</b> tem <b>'+n+'</b> sílaba'+(n>1?'s':''), ansSay:cap(s.p)+' tem '+(n===1?'uma sílaba.':NUMF[n]+' sílabas.'),
+    hint:'Bate palmas por cada pedacinho da palavra.'
+  };
+}
+function genRimas(){
+  var par = pick(RIMAS), a = par[0], b = par[1];
+  return {
+    prompt:'Qual palavra rima com '+a.w+'?', speak:'Qual palavra rima com '+a.w+'?', visual:big(a.e),
+    opts:choices(b, NAO_RIMAS, function(x){ return '<span class="n">'+x.e+' '+x.w+'</span>'; }),
+    ansText:'<b>'+a.w+'</b> rima com <b>'+b.w+'</b>', ansSay:a.w+' rima com '+b.w+'.',
+    hint:'Diz as palavras em voz alta e ouve o som do fim.'
+  };
+}
+function genLer(){
+  var w = pick(WORDS);
+  return {
+    prompt:'Lê a palavra e escolhe a imagem.', speak:'Qual é a imagem da palavra '+w.p+'?',
+    visual:'<div class="bigword" style="font-size:44px">'+w.p+'</div>',
+    opts:choices(w, WORDS, function(x){ return '<span class="n">'+x.e+'</span>'; }),
+    ansText:'<b>'+w.p+'</b>', ansSay:'Isso mesmo, '+w.p+'.'
+  };
+}
+function genPlural(){
+  var n = pick(PLURAIS);
+  return {
+    prompt:'Como se escreve o plural de «'+n.s+'»?', speak:'Como se escreve o plural de '+n.s+'?', visual:big(n.e),
+    opts:choices(n.p, n.w.concat(PLURAIS.map(function(x){ return x.p; })), label),
+    ansText:'Muitos são <b>'+n.p+'</b>', ansSay:'O plural é '+n.p+'.',
+    hint:'Se são muitos, muda a palavra.'
+  };
+}
+function genProprios(){
+  var p = pick(PROPRIOS);
+  return {
+    prompt:'Qual destas palavras é um nome próprio?', speak:'Qual destas palavras é um nome próprio?', visual:big('🔤', 72),
+    opts:choices(p, COMUNS, label),
+    ansText:'<b>'+p+'</b> é um nome próprio, começa com letra grande', ansSay:p+' é um nome próprio.',
+    hint:'Os nomes de pessoas e de lugares começam com letra grande.'
+  };
+}
+
+QUIZ({
+  key:'portugues',
+  lang:'pt-PT',
+  levels:[
+    {id:'letras',   ic:'🔤', nm:'Letras',          big:'Com que letra começa a palavra', col:'#ff2d95', gen:genLetras},
+    {id:'silabas',  ic:'👏', nm:'Sílabas',         big:'Bate palmas e conta as sílabas', col:'#ff9f1c', gen:genSilabas},
+    {id:'rimas',    ic:'🎵', nm:'Rimas',           big:'Palavras que acabam igual',      col:'#a06bff', gen:genRimas},
+    {id:'ler',      ic:'📖', nm:'Ler palavras',    big:'Lê e escolhe a imagem',          col:'#39ff88', gen:genLer},
+    {id:'plural',   ic:'🐾', nm:'Muitos',          big:'Plural das palavras',            col:'#00f0ff', gen:genPlural},
+    {id:'proprios', ic:'🏷️', nm:'Nomes próprios',  big:'Nomes com letra grande',         col:'#ffe600', gen:genProprios}
+  ]
+});
+})();
+</script>
+</body>
+</html>
