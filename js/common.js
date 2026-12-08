@@ -38,26 +38,40 @@
   };
 
   /* ---------- voz ---------- */
-  /* Escolhe uma voz instalada: primeiro a variante exata (ex.: pt-PT), depois qualquer da mesma língua. */
-  function pickVoice(lang) {
+  function normLang(l) { return (l || '').toLowerCase().replace('_', '-'); }
+  /* Procura uma voz instalada para a língua pedida. Português só aceita a variante exata
+     (pt-PT): nunca usa pt-BR como substituto. Outras línguas aceitam qualquer variante da mesma. */
+  function findVoice(lang) {
+    var want = normLang(lang), prefix = want.split('-')[0], loose = null;
     var voices = speechSynthesis.getVoices() || [];
-    var want = lang.toLowerCase().replace('_', '-');
-    var exact = null, same = null;
-    voices.forEach(function (v) {
-      var l = (v.lang || '').toLowerCase().replace('_', '-');
-      if (!exact && l === want) exact = v;
-      if (!same && l.split('-')[0] === want.split('-')[0]) same = v;
-    });
-    return exact || same || null;
+    for (var i = 0; i < voices.length; i++) {
+      var l = normLang(voices[i].lang);
+      if (l === want) return voices[i];
+      if (!loose && prefix !== 'pt' && l.split('-')[0] === prefix) loose = voices[i];
+    }
+    return loose;
+  }
+  /* true/false se as vozes já foram carregadas; null se ainda não se sabe. */
+  function hasVoice(lang) {
+    if (!('speechSynthesis' in window)) return null;
+    if (!(speechSynthesis.getVoices() || []).length) return null;
+    return !!findVoice(lang);
   }
   function say(text, lang) {
     if (!save.voz || !('speechSynthesis' in window)) return;
+    lang = lang || 'pt-PT';
     try {
+      if (!(speechSynthesis.getVoices() || []).length) {
+        /* As vozes carregam de forma assíncrona: fala quando estiverem disponíveis. */
+        var onReady = function () { speechSynthesis.removeEventListener('voiceschanged', onReady); say(text, lang); };
+        speechSynthesis.addEventListener('voiceschanged', onReady);
+        return;
+      }
+      var v = findVoice(lang);
+      if (!v) return;
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = lang || 'pt-PT'; u.rate = 0.95;
-      var v = pickVoice(u.lang);
-      if (v) u.voice = v;
+      u.lang = lang; u.rate = 0.95; u.voice = v;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -120,6 +134,6 @@
     save: save, persist: persist, SFX: SFX, say: say,
     gsave: gsave, starsFor: starsFor, starsHTML: starsHTML, record: record,
     confetti: confetti, R: R, pick: pick, shuffle: shuffle, $: $, el: el,
-    makeDpad: makeDpad, tone: tone
+    makeDpad: makeDpad, tone: tone, hasVoice: hasVoice
   };
 })();

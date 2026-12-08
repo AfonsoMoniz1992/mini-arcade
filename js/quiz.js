@@ -34,6 +34,10 @@
       });
       $('grid').innerHTML = h;
       $('totStars').textContent = ts; $('totBest').textContent = tb;
+      var note = $('voiceNote');
+      if (note) note.innerHTML = MA.hasVoice('pt-PT') === false
+        ? '🔈 Não encontrei a voz em português de Portugal neste aparelho. Instala a voz "Português (Portugal)" nas definições de voz do sistema.'
+        : '';
       Array.prototype.forEach.call(document.querySelectorAll('#grid .card'), function (c) {
         c.addEventListener('click', function (e) { e.preventDefault(); MA.SFX.click(); start(c.getAttribute('data-l')); });
       });
@@ -119,8 +123,9 @@
     $('menuBtn').addEventListener('click', function (e) { e.preventDefault(); MA.SFX.click(); $('end').style.display = 'none'; $('menu').style.display = 'block'; renderMenu(); });
     $('repeatBtn').addEventListener('click', function (e) { e.preventDefault(); MA.SFX.click(); speakQuestion(); });
     renderMenu();
+    if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', renderMenu);
 
-    return { levels: LEVELS, state: S, start: start, genQ: genQ };
+     return { levels: LEVELS, state: S, start: start, genQ: genQ };
   }
 
   window.QUIZ = QUIZ;

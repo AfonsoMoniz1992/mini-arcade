@@ -25,15 +25,24 @@ function loadPage(file, { voices = [] } = {}) {
   };
   const spoken = [];
   class Utterance { constructor(t) { this.text = t; } }
-  const speechSynthesis = { cancel() {}, speak(u) { spoken.push(u); }, getVoices: () => voices };
-  const context = { document, localStorage: { getItem: () => null, setItem() {} }, setTimeout() {}, SpeechSynthesisUtterance: Utterance, speechSynthesis, console };
+  const handlers = [];
+  const synth = {
+    voices: [...voices],
+    cancel() {},
+    speak(u) { spoken.push(u); },
+    getVoices() { return synth.voices; },
+    addEventListener(t, f) { if (t === 'voiceschanged') handlers.push(f); },
+    removeEventListener(t, f) { const i = handlers.indexOf(f); if (i >= 0) handlers.splice(i, 1); },
+    fireVoicesChanged() { [...handlers].forEach((f) => f()); },
+  };
+  const context = { document, localStorage: { getItem: () => null, setItem() {} }, setTimeout() {}, SpeechSynthesisUtterance: Utterance, speechSynthesis: synth, console };
   context.window = context;
   vm.createContext(context);
   vm.runInContext(read('js/common.js'), context);
   vm.runInContext(read('js/quiz.js'), context);
   const scripts = [...html.matchAll(/<script>\s*([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   vm.runInContext(scripts[0].replace('QUIZ({', 'window.__quiz = QUIZ({'), context, { filename: file });
-  return { html, ids, context, spoken, quiz: context.__quiz };
+  return { html, ids, context, spoken, synth, quiz: context.__quiz };
 }
 
 let fails = 0;
@@ -80,10 +89,22 @@ test('voice: English answers use an en-GB voice', () => {
   assert.equal(spoken.at(-1).voice.name, 'Daniel');
 });
 
-test('voice: falls back to another Portuguese voice when pt-PT is not installed', () => {
-  const { context, spoken } = loadPage(pages[0], { voices: [{ lang: 'pt-BR', name: 'Luciana' }] });
+test('voice: never speaks Portuguese with a pt-BR voice when pt-PT is missing', () => {
+  const { context, spoken, synth } = loadPage(pages[0], { voices: [{ lang: 'pt-BR', name: 'Luciana' }] });
   context.MA.say('Olá');
-  assert.equal(spoken.at(-1).voice.name, 'Luciana');
+  assert.equal(spoken.length, 0);
+  assert.equal(context.MA.hasVoice('pt-PT'), false);
+  assert.ok(synth.voices.length > 0);
+});
+
+test('voice: waits for voices that load late, then speaks with pt-PT', () => {
+  const { context, spoken, synth } = loadPage(pages[0], { voices: [] });
+  context.MA.say('Está sol.');
+  assert.equal(spoken.length, 0);
+  synth.voices = [{ lang: 'pt-BR', name: 'Luciana' }, { lang: 'pt-PT', name: 'Joana' }];
+  synth.fireVoicesChanged();
+  assert.equal(spoken.length, 1);
+  assert.equal(spoken[0].voice.name, 'Joana');
 });
 
 if (fails) process.exit(1);

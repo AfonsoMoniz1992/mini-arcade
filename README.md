@@ -29,7 +29,7 @@ Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares 
 - 🔊 Efeitos sonoros com botão de mudo
 - 📱 Controlos grandes em ecrãs de toque
 - ⭐ Estrelas, melhor pontuação e autocolantes por jogo, guardados no próprio aparelho
-- 🗣️ Voz nos quizzes: as perguntas são lidas em português de Portugal (pt-PT) e as respostas de inglês em inglês britânico. No macOS, a voz Joana vem instalada; noutros sistemas pode ser preciso instalar a voz "Português (Portugal)"
+- 🗣️ Voz nos quizzes: as perguntas são lidas em português de Portugal (pt-PT) e as respostas de inglês em inglês britânico. Nunca se usa a voz brasileira como substituta: se o aparelho não tiver a voz pt-PT, os quizzes avisam no menu. No macOS, a voz Joana vem instalada (Definições > Acessibilidade > Conteúdo falado); noutros sistemas instala a voz "Português (Portugal)"
 - 🎉 Ecrã de fim com confetti e resumo
 
 ## 👶 Porque é que são adequados ao 1.º ano
