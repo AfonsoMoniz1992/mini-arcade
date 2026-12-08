@@ -48,7 +48,7 @@ function loadPage(file, { voices = [] } = {}) {
 let fails = 0;
 function test(name, fn) { try { fn(); console.log('PASS', name); } catch (e) { fails++; console.error('FAIL', name, e.message); } }
 
-const pages = ['jogos/estudo-do-meio/index.html', 'jogos/portugues/index.html', 'jogos/ingles/index.html'];
+const pages = ['jogos/estudo-do-meio/index.html', 'jogos/portugues/index.html', 'jogos/ingles/index.html', 'jogos/numeros/index.html'];
 
 for (const file of pages) {
   test(`${file}: every generator gives valid multiple-choice questions`, () => {

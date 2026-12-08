@@ -145,6 +145,80 @@ function genProprios(){
   };
 }
 
+/* Conteúdos oficiais (Aprendizagens Essenciais, DGE): alfabeto e ordem alfabética, formas maiúscula
+   e minúscula, dígrafos lh/nh/ch, concordância do adjetivo com o nome e leitura de frases curtas. */
+var ALF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+var PARES_LETRA = [['A','a'],['B','b'],['D','d'],['E','e'],['F','f'],['G','g'],['L','l'],['M','m'],['N','n'],['P','p'],['Q','q'],['T','t']];
+var DIG_WORDS = [
+  {d:'ch', w:'chave', e:'🔑'}, {d:'ch', w:'chuva', e:'☔'}, {d:'ch', w:'chapéu', e:'🎩'},
+  {d:'lh', w:'folha', e:'🍃'}, {d:'lh', w:'colher', e:'🥄'}, {d:'lh', w:'espelho', e:'🪞'},
+  {d:'nh', w:'ninho', e:'🪺'}, {d:'nh', w:'aranha', e:'🕷️'}, {d:'nh', w:'banho', e:'🛁'},
+  {d:'qu', w:'queijo', e:'🧀'}, {d:'qu', w:'quadro', e:'🖼️'}
+];
+var SEM_DIG = [{w:'gato', e:'🐱'}, {w:'bola', e:'⚽'}, {w:'sapo', e:'🐸'}, {w:'peixe', e:'🐟'}, {w:'sol', e:'☀️'}, {w:'casa', e:'🏠'}, {w:'pato', e:'🦆'}];
+var CONC = [
+  {subj:'Os gatos são', ans:'pretos', w:['preta','pretas','preto'], e:'🐱'},
+  {subj:'A flor é', ans:'bonita', w:['bonitas','bonito','bonitos'], e:'🌸'},
+  {subj:'As casas são', ans:'grandes', w:['grande','grandas','grandos'], e:'🏠'},
+  {subj:'O cão é', ans:'amigo', w:['amiga','amigos','amigas'], e:'🐶'},
+  {subj:'Os sapos são', ans:'verdes', w:['verde','verdas','verdos'], e:'🐸'}
+];
+var FRASES = [
+  {t:'O gato come peixe.', e:'🐱🐟'}, {t:'O sol brilha.', e:'☀️'}, {t:'A bola é azul.', e:'⚽🔵'},
+  {t:'A menina lê um livro.', e:'👧📖'}, {t:'O cão corre no parque.', e:'🐶🌳'}, {t:'A vaca dá leite.', e:'🐮🥛'}
+];
+
+function genOrdem(){
+  var i = R(0, 24), L = ALF[i], prox = ALF[i+1];
+  var near = [ALF[i-1], ALF[i], ALF[i+2], ALF[i+3]].filter(function(x){ return x && x !== prox; });
+  return {
+    prompt:'Que letra vem logo depois do «'+L+'»?', speak:'Que letra vem logo depois do '+L+'?', visual:big(L),
+    opts:choices(prox, near, label),
+    ansText:'Depois do <b>'+L+'</b> vem o <b>'+prox+'</b>', ansSay:'Depois do '+L+' vem o '+prox+'.',
+    hint:'Lembra-te da ordem do alfabeto, a cantar.'
+  };
+}
+function genMaiusculas(){
+  var p = pick(PARES_LETRA), paraMaiuscula = Math.random() < .5;
+  var de = paraMaiuscula ? p[1] : p[0], para = paraMaiuscula ? p[0] : p[1];
+  var pool = [].concat.apply([], PARES_LETRA).filter(function(x){ return x !== para; });
+  return {
+    prompt: paraMaiuscula ? 'Qual é a MAIÚSCULA de «'+de+'»?' : 'Qual é a minúscula de «'+de+'»?',
+    speak: paraMaiuscula ? 'Qual é a maiúscula de '+de+'?' : 'Qual é a minúscula de '+de+'?',
+    visual:big(de), opts:choices(para, pool, label),
+    ansText:'<b>'+de+'</b> e <b>'+para+'</b> são a mesma letra', ansSay:de+' e '+para+' são a mesma letra.',
+    hint:'As maiúsculas são as letras grandes, e as minúsculas as pequenas.'
+  };
+}
+function genDigrafos(){
+  var d = pick(['ch','lh','nh','qu']), w = pick(DIG_WORDS.filter(function(x){ return x.d === d; }));
+  var wrongs = DIG_WORDS.filter(function(x){ return x.d !== d; }).concat(SEM_DIG);
+  return {
+    prompt:'Qual destas palavras tem o dígrafo «'+d+'»?', speak:'Qual destas palavras tem o dígrafo '+d+'?', visual:'',
+    opts:choices(w, wrongs, function(x){ return label(x.e+' '+x.w); }),
+    ansText:'<b>'+w.w+'</b> tem o dígrafo «'+d+'»', ansSay:w.w+' tem o dígrafo '+d+'.',
+    hint:'Um dígrafo são duas letras que se leem como um só som.'
+  };
+}
+function genConcordancia(){
+  var c = pick(CONC), frase = c.subj+' '+c.ans+'.';
+  return {
+    prompt:c.subj+' ___.', speak:'Completa a frase. '+c.subj+' ...?', visual:big(c.e),
+    opts:choices(c.ans, c.w, label),
+    ansText:'<b>'+frase+'</b>', ansSay:frase,
+    hint:'O adjetivo concorda com o nome: é singular ou plural, e masculino ou feminino.'
+  };
+}
+function genFrases(){
+  var f = pick(FRASES);
+  return {
+    prompt:'Lê a frase e escolhe a imagem.', speak:f.t,
+    visual:'<div class="bigword" style="font-size:36px">'+f.t+'</div>',
+    opts:choices(f, FRASES, function(x){ return label(x.e); }),
+    ansText:'<b>'+f.t+'</b>', ansSay:f.t
+  };
+}
+
 QUIZ({
   key:'portugues',
   lang:'pt-PT',
@@ -154,7 +228,12 @@ QUIZ({
     {id:'rimas',    ic:'🎵', nm:'Rimas',           big:'Palavras que acabam igual',      col:'#a06bff', gen:genRimas},
     {id:'ler',      ic:'📖', nm:'Ler palavras',    big:'Lê e escolhe a imagem',          col:'#39ff88', gen:genLer},
     {id:'plural',   ic:'🐾', nm:'Muitos',          big:'Plural das palavras',            col:'#00f0ff', gen:genPlural},
-    {id:'proprios', ic:'🏷️', nm:'Nomes próprios',  big:'Nomes com letra grande',         col:'#ffe600', gen:genProprios}
+    {id:'proprios', ic:'🏷️', nm:'Nomes próprios',  big:'Nomes com letra grande',         col:'#ffe600', gen:genProprios},
+    {id:'ordem',    ic:'🔠', nm:'Ordem do alfabeto', big:'Que letra vem depois?',        col:'#ff2d95', gen:genOrdem},
+    {id:'maiusc',   ic:'🅰️', nm:'Maiúsculas',      big:'Letras grandes e pequenas',      col:'#39ff88', gen:genMaiusculas},
+    {id:'digrafos', ic:'🧩', nm:'Dígrafos',        big:'ch, lh, nh e qu',                col:'#a06bff', gen:genDigrafos},
+    {id:'concord',  ic:'🎨', nm:'Concordância',    big:'O adjetivo combina com o nome',  col:'#ff9f1c', gen:genConcordancia},
+    {id:'frases',   ic:'📝', nm:'Frases',          big:'Lê a frase e escolhe a imagem',  col:'#00f0ff', gen:genFrases}
   ]
 });
 })();

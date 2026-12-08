@@ -19,7 +19,7 @@
     <span class="pill" id="sndBtn" style="cursor:pointer">🔊 som</span>
     <span class="pill" id="vozBtn" style="cursor:pointer">🗣️ voz</span>
   </div>
-  <div class="grid" id="grid"></div>
+  <div id="grid"></div>
   <footer>
     Feito com ❤️ por Afonso ·
     código fonte em <a href="https://github.com/AfonsoMoniz1992/mini-arcade" target="_blank" rel="noopener">GitHub</a>
@@ -39,18 +39,32 @@
     {id:'memoria', ic:'🃏', nm:'Memória',         ds:'Encontra os 8 pares de emojis.',                       c:'#39ff88', url:'jogos/memoria/'},
     {id:'velha',   ic:'❌', nm:'Jogo da Velha',   ds:'Contra o computador — imbatível!',                     c:'#00f0ff', url:'jogos/velha/'},
     {id:'estudo',  ic:'🌍', nm:'Estudo do Meio 1.º ano', ds:'Tempo, casa e escola, materiais, família e céu.', c:'#39ff88', url:'jogos/estudo-do-meio/'},
-    {id:'portugues', ic:'📚', nm:'Português 1.º ano', ds:'Letras, sílabas, rimas, leitura, plural e nomes próprios.', c:'#ff9f1c', url:'jogos/portugues/'},
+    {id:'portugues', ic:'📚', nm:'Português 1.º ano', ds:'Letras, ordem do alfabeto, dígrafos, concordância e leitura de frases.', c:'#ff9f1c', url:'jogos/portugues/'},
+    {id:'numeros', ic:'🔢', nm:'Números até 100', ds:'Vizinhos, dezenas e unidades, contagens, pares e ímpares.', c:'#ffe600', url:'jogos/numeros/'},
     {id:'ingles',  ic:'🇬🇧', nm:'Inglês (extra)',  ds:'Cores, animais, números, família e comida em inglês.', c:'#ff2d95', url:'jogos/ingles/'}
   ];
+  var SECTIONS = [
+    {title:'🎓 Jogos didáticos · 1.º ano', ids:['matquiz','estudo','portugues','numeros','ingles']},
+    {title:'🕹️ Jogos clássicos', ids:['snake','breakout','pong','invaders','minas','memoria','velha']}
+  ];
+  function card(g){
+    var s = MA.gsave(g.id);
+    return '<a class="card" style="--c:'+g.c+'" href="'+g.url+'">'
+      + '<span class="ic">'+g.ic+'</span><span class="nm">'+g.nm+'</span>'
+      + '<span class="ds">'+g.ds+'</span>'
+      + '<span class="st">'+MA.starsHTML(s.stars)+'</span>'
+      + '<span class="best">'+(s.best?('Melhor: '+s.best+' pts'):'ainda não jogaste')+'</span></a>';
+  }
   function render(){
     var ts=0, tb=0, h='';
-    GAMES.forEach(function(g){
-      var s = MA.gsave(g.id); ts += s.stars; tb += s.best;
-      h += '<a class="card" style="--c:'+g.c+'" href="'+g.url+'">'
-        + '<span class="ic">'+g.ic+'</span><span class="nm">'+g.nm+'</span>'
-        + '<span class="ds">'+g.ds+'</span>'
-        + '<span class="st">'+MA.starsHTML(s.stars)+'</span>'
-        + '<span class="best">'+(s.best?('Melhor: '+s.best+' pts'):'ainda não jogaste')+'</span></a>';
+    SECTIONS.forEach(function(sec){
+      h += '<h2 class="sec">'+sec.title+'</h2><div class="grid">';
+      sec.ids.forEach(function(id){
+        var g = GAMES.filter(function(x){ return x.id === id; })[0], s = MA.gsave(g.id);
+        ts += s.stars; tb += s.best;
+        h += card(g);
+      });
+      h += '</div>';
     });
     MA.$('grid').innerHTML = h;
     MA.$('totStars').textContent = ts;

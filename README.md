@@ -9,9 +9,20 @@ Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares 
 
 ## 🕹️ Jogos
 
+### 🎓 Didáticos · 1.º ano
+
 | Jogo | Descrição |
 |---|---|
 | 🧮 MatQuiz 1.º ano | Quiz de matemática estilo arcade: 8 perguntas por nível, estrelas, melhor pontuação, voz e sons |
+| 🔢 Números até 100 | Vizinhos, mais e menos dez, dezenas e unidades, contagens, pares e ímpares, maior e menor, decomposição |
+| 🌍 Estudo do Meio 1.º ano | Tempo, casa e escola, materiais, família, sol e lua, natural/social/tecnológico |
+| 📚 Português 1.º ano | Letras, sílabas, rimas, leitura de palavras, plural, nomes próprios, ordem do alfabeto, maiúsculas, dígrafos, concordância e frases |
+| 🇬🇧 Inglês (extra) | Cores, animais, números, família, comida e cumprimentos. Atividade opcional: o inglês começa no 3.º ano |
+
+### 🕹️ Clássicos
+
+| Jogo | Descrição |
+|---|---|
 | 🐍 Cobrinha | Clássico snake com teclado e controlos táteis |
 | 🧱 Breakout | Quebra-tijolos |
 | 🏓 Pong | Contra o computador |
@@ -19,9 +30,6 @@ Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares 
 | 💣 Campo Minado | 10×10, primeiro clique sempre seguro |
 | 🃏 Memória | Encontra os pares |
 | ❌⭕ Jogo da Velha | Contra o computador — imbatível! |
-| 🌍 Estudo do Meio 1.º ano | Tempo, casa e escola, materiais, família e sol/lua (temas do programa oficial) |
-| 📚 Português 1.º ano | Letras, sílabas, rimas, leitura de palavras, plural e nomes próprios |
-| 🇬🇧 Inglês (extra) | Cores, animais, números, família, comida e cumprimentos. Atividade opcional: o inglês começa no 3.º ano |
 
 ## ✨ Funcionalidades
 
@@ -34,13 +42,14 @@ Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares 
 
 ## 👶 Porque é que são adequados ao 1.º ano
 
-Os três quizzes seguem os temas do 1.º ano nas Aprendizagens Essenciais da DGE:
+Os jogos didáticos seguem os temas do 1.º ano nas Aprendizagens Essenciais publicadas pela DGE (ver fontes no fim):
 
-| Quiz | O que treina | Porque encaixa no 1.º ano |
+| Jogo | O que treina | Porque encaixa no 1.º ano |
 |---|---|---|
 | 🧮 MatQuiz | Contar, comparar, ordenar, somar e subtrair | Números até 100, factos básicos de adição (combinações de 5 e 10), sequências e gráficos simples. Só adição e subtração, como no programa. |
-| 🌍 Estudo do Meio | Tempo, casa e escola, materiais, família, sol e lua | São os temas de Estudo do Meio do 1.º ano e ligam o conteúdo à vida diária da criança. |
-| 📚 Português | Letras, sílabas, rimas, leitura de palavras, plural e nomes próprios | Consciência fonológica, correspondência letra-som, leitura de palavras curtas e concordância do plural. |
+| 🔢 Números até 100 | Leitura, valor posicional e comparação de números | Quadro dos 100, dezenas e unidades, contagens de 2 em 2, 5 em 5 e 10 em 10, pares e ímpares, comparar e decompor. |
+| 🌍 Estudo do Meio | Tempo, espaços da vida diária, materiais, família e elementos do meio | São os temas de Estudo do Meio do 1.º ano: estados do tempo, casa e escola, materiais e objetos, história familiar e elementos naturais, sociais e tecnológicos. |
+| 📚 Português | Alfabeto, sons e letras, sílabas, rimas, leitura, concordância e frases | Ordem do alfabeto, letras maiúsculas e minúsculas, dígrafos (ch, lh, nh, qu), consciência fonológica, flexão em número e concordância do adjetivo, leitura de frases curtas. |
 | 🇬🇧 Inglês | Vocabulário básico | Atividade extra: o inglês começa oficialmente no 3.º ano. |
 
 Para quem ainda não lê:
@@ -49,6 +58,12 @@ Para quem ainda não lê:
 - Não há tempo limite nem vidas: uma resposta errada mostra a certa e a criança tenta outra vez.
 
 Os jogos clássicos (Cobrinha, Breakout, Pong, Space Invaders, Campo Minado, Memória e Jogo da Velha) não substituem o currículo. Treinam atenção, coordenação motora e paciência; a Memória e o Campo Minado treinam também raciocínio e memória visual. Não exigem leitura, e a Cobrinha começa com um ritmo lento.
+
+## 📚 Fontes
+
+Conteúdos retirados de documentos oficiais da DGE:
+- Aprendizagens Essenciais de Matemática e de Estudo do Meio, 1.º ano (dge.mec.pt).
+- Aprendizagens Essenciais de Português, 1.º ano (dge.mec.pt) e recurso sobre dígrafos lh, nh e ch do programa (estudoemcasaapoia.dge.mec.pt).
 
 ## 🧪 Testes
 

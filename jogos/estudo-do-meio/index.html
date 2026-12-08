@@ -139,6 +139,22 @@ function genCeu(){
   };
 }
 
+/* Elementos naturais, sociais e tecnológicos do meio (Aprendizagens Essenciais de Estudo do Meio, 1.º ano). */
+var NATUREZA = [
+  {e:'🌳', n:'uma árvore', c:'Natural'}, {e:'☀️', n:'o sol', c:'Natural'}, {e:'🐦', n:'um pássaro', c:'Natural'},
+  {e:'🏫', n:'a escola', c:'Social'}, {e:'🏥', n:'o hospital', c:'Social'}, {e:'👨‍👩‍👧', n:'a família', c:'Social'},
+  {e:'🚗', n:'um carro', c:'Tecnológico'}, {e:'📱', n:'um telemóvel', c:'Tecnológico'}, {e:'💡', n:'uma lâmpada', c:'Tecnológico'}
+];
+function genNatureza(){
+  var it = pick(NATUREZA), cats = ['Natural', 'Social', 'Tecnológico'];
+  return {
+    prompt:'É '+it.n+': natural, social ou tecnológico?', speak:'É '+it.n+': natural, social ou tecnológico?', visual:big(it.e),
+    opts:choices(it.c, cats, label),
+    ansText:'Isto é <b>'+it.c.toLowerCase()+'</b>', ansSay:'É '+it.c.toLowerCase()+'.',
+    hint:'O natural existe sem as pessoas; o social reúne pessoas e instituições; o tecnológico foi criado pelas pessoas.'
+  };
+}
+
 QUIZ({
   key:'estudo',
   lang:'pt-PT',
@@ -147,7 +163,8 @@ QUIZ({
     {id:'espacos',   ic:'🏫', nm:'Casa e escola',   big:'Onde fazemos cada coisa',        col:'#ff9f1c', gen:genEspacos},
     {id:'materiais', ic:'🪑', nm:'Materiais',       big:'De que é feito cada objeto',     col:'#00f0ff', gen:genMateriais},
     {id:'familia',   ic:'👪', nm:'A minha família', big:'Quem é quem na família',         col:'#ff2d95', gen:genFamilia},
-    {id:'ceu',       ic:'🌙', nm:'Sol e lua',       big:'O céu de dia e de noite',        col:'#a06bff', gen:genCeu}
+    {id:'ceu',       ic:'🌙', nm:'Sol e lua',       big:'O céu de dia e de noite',        col:'#a06bff', gen:genCeu},
+    {id:'natureza',   ic:'🌿', nm:'Natural ou social', big:'Natural, social ou tecnológico?', col:'#39ff88', gen:genNatureza}
   ]
 });
 })();
