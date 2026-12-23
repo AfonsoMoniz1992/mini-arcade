@@ -83,20 +83,18 @@ function finish(w){
   updateScore();
 }
 function bestMove(b){
-  var free=[]; for(var j=0;j<9;j++) if(!b[j]) free.push(j);
-  if(Math.random()<0.7) return free[Math.floor(Math.random()*free.length)];
   var best=-Infinity, move=-1;
   for(var i=0;i<9;i++){
-    if(!b[i]){ b[i]='o'; var s=minimax(b,false); b[i]=''; if(s>best){ best=s; move=i; } }
+    if(!b[i]){ b[i]='o'; var s=minimax(b,false,1); b[i]=''; if(s>best){ best=s; move=i; } }
   }
   return move;
 }
-function minimax(b, isMax){
+function minimax(b, isMax, depth){
   var w=winner(b);
-  if(w) return w.p==='o'?10:(w.p==='x'?-10:0);
+  if(w) return w.p==='o'?10-depth:(w.p==='x'?depth-10:0);
   var scores=[];
   for(var i=0;i<9;i++){
-    if(!b[i]){ b[i]=isMax?'o':'x'; scores.push(minimax(b,!isMax)); b[i]=''; }
+    if(!b[i]){ b[i]=isMax?'o':'x'; scores.push(minimax(b,!isMax,depth+1)); b[i]=''; }
   }
   return isMax?Math.max.apply(null,scores):Math.min.apply(null,scores);
 }

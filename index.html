@@ -11,7 +11,7 @@
 <div class="wrap">
   <header class="top">
     <h1>🕹️ MINI-ARCADE</h1>
-    <p>Jogos clássicos + quiz de matemática · sem instalar nada</p>
+    <p>Jogos didáticos + clássicos · sem instalar nada</p>
   </header>
   <div class="hud">
     <span class="pill">⭐ <span id="totStars">0</span></span>
@@ -35,6 +35,7 @@
     {id:'breakout',ic:'🧱', nm:'Breakout',        ds:'Quebra todos os tijolos com a bolinha.',               c:'#ff9f1c', url:'jogos/breakout/'},
     {id:'pong',    ic:'🏓', nm:'Pong',            ds:'Ténis de mesa contra o computador.',                   c:'#00f0ff', url:'jogos/pong/'},
     {id:'invaders',ic:'👾', nm:'Space Invaders',  ds:'Defende a Terra dos invasores!',                       c:'#a06bff', url:'jogos/invaders/'},
+    {id:'flappy', ic:'🐤', nm:'Flappy Bird',     ds:'Voa entre os tubos sem bater.',                         c:'#ffe600', url:'jogos/flappy/'},
     {id:'minas',   ic:'💣', nm:'Campo Minado',    ds:'10×10 com 10 minas. Primeiro clique sempre seguro!',   c:'#ff2d95', url:'jogos/minas/'},
     {id:'memoria', ic:'🃏', nm:'Memória',         ds:'Encontra os 8 pares de emojis.',                       c:'#39ff88', url:'jogos/memoria/'},
     {id:'velha',   ic:'❌', nm:'Jogo da Velha',   ds:'Contra o computador — imbatível!',                     c:'#00f0ff', url:'jogos/velha/'},
@@ -45,7 +46,7 @@
   ];
   var SECTIONS = [
     {title:'🎓 Jogos didáticos · 1.º ano', ids:['matquiz','estudo','portugues','numeros','ingles']},
-    {title:'🕹️ Jogos clássicos', ids:['snake','breakout','pong','invaders','minas','memoria','velha']}
+    {title:'🕹️ Jogos clássicos', ids:['snake','breakout','pong','invaders','flappy','minas','memoria','velha']}
   ];
   function card(g){
     var s = MA.gsave(g.id);
