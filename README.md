@@ -27,6 +27,7 @@ Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares 
 | 🧱 Breakout | Quebra-tijolos |
 | 🏓 Pong | Contra o computador |
 | 👾 Space Invaders | Dispara aos invasores |
+| 🐤 Flappy Bird | Voa entre os tubos com teclado, rato ou toque |
 | 💣 Campo Minado | 10×10, primeiro clique sempre seguro |
 | 🃏 Memória | Encontra os pares |
 | ❌⭕ Jogo da Velha | Contra o computador — imbatível! |
@@ -57,7 +58,7 @@ Para quem ainda não lê:
 - As opções são imagens grandes, com emojis, e o feedback é imediato.
 - Não há tempo limite nem vidas: uma resposta errada mostra a certa e a criança tenta outra vez.
 
-Os jogos clássicos (Cobrinha, Breakout, Pong, Space Invaders, Campo Minado, Memória e Jogo da Velha) não substituem o currículo. Treinam atenção, coordenação motora e paciência; a Memória e o Campo Minado treinam também raciocínio e memória visual. Não exigem leitura, e a Cobrinha começa com um ritmo lento.
+Os jogos clássicos (Cobrinha, Breakout, Pong, Space Invaders, Flappy Bird, Campo Minado, Memória e Jogo da Velha) não substituem o currículo. Treinam atenção, coordenação motora e paciência; a Memória e o Campo Minado treinam também raciocínio e memória visual. Não exigem leitura, e a Cobrinha começa com um ritmo lento.
 
 ## 📚 Fontes
 
@@ -67,7 +68,14 @@ Conteúdos retirados de documentos oficiais da DGE:
 
 ## 🧪 Testes
 
-Os testes automáticos estão na pasta `tests/` e correm sem instalar nada extra.
+Os testes automáticos estão na pasta `tests/` e correm sem instalar nada extra:
+
+```sh
+node tests/games-regression.js
+node tests/math-matquiz.test.js
+node tests/new-games.test.js
+node tests/flappy-bird.test.js
+```
 
 ## 📜 Licença
 
