@@ -1,11 +1,12 @@
 # 🎮 Mini-Arcade do Afonso
 
-Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares e jogos clássicos. Jogável no computador e no telemóvel, sem instalar nada.
+Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares e jogos clássicos. Jogável no computador e no telemóvel, sem instalar nada, ou como aplicação iOS.
 
 ## ▶️ Jogar
 
 - Online: https://AfonsoMoniz1992.github.io/mini-arcade/
 - Local: descarrega o repositório e abre `index.html` no browser.
+- iOS: abre `MiniArcade.xcodeproj` no Xcode; consulta [IOS.md](IOS.md) para compilar e instalar.
 
 ## 🕹️ Jogos
 
@@ -37,6 +38,7 @@ Uma mini-arcade pessoal para crianças do 1.º ano: quizzes dos temas escolares 
 - 🌙 Visual neon, estilo arcade
 - 🔊 Efeitos sonoros com botão de mudo
 - 📱 Controlos grandes em ecrãs de toque
+- 🍎 Aplicação iOS com os jogos incluídos no dispositivo e funcionamento offline
 - ⭐ Estrelas, melhor pontuação e autocolantes por jogo, guardados no próprio aparelho
 - 🗣️ Voz nos quizzes: as perguntas são lidas em português de Portugal (pt-PT) e as respostas de inglês em inglês britânico. Nunca se usa a voz brasileira como substituta: se o aparelho não tiver a voz pt-PT, os quizzes avisam no menu. No macOS, a voz Joana vem instalada (Definições > Acessibilidade > Conteúdo falado); noutros sistemas instala a voz "Português (Portugal)"
 - 🎉 Ecrã de fim com confetti e resumo
@@ -75,6 +77,7 @@ node tests/games-regression.js
 node tests/math-matquiz.test.js
 node tests/new-games.test.js
 node tests/flappy-bird.test.js
+node tests/ios-app.test.js
 ```
 
 ## 📜 Licença
